@@ -1,8 +1,9 @@
 import { type Effort, type ExerciseTemplate, parseDecimal } from "@kaizen/core";
 import { useState } from "react";
-import { ScrollView, Text, TextInput, View } from "react-native";
+import { Text, TextInput, View } from "react-native";
 
 import { Button } from "../ui/Button";
+import { KeyboardScroll } from "../ui/KeyboardScroll";
 
 const EFFORTS: { effort: Effort; label: string }[] = [
   { effort: "0-1", label: "0-1" },
@@ -37,11 +38,7 @@ export function SetScreen({ exercise, position, setNumber, previous, onLog, onSk
   const invalidLoad = exercise.usesLoad && loadText.trim() !== "" && loadKg === null;
 
   return (
-    <ScrollView
-      className="flex-1 bg-slate-900"
-      contentContainerClassName="grow justify-between gap-6 p-6"
-      keyboardShouldPersistTaps="handled"
-    >
+    <KeyboardScroll contentContainerClassName="grow justify-between gap-6 p-6">
       <View className="gap-2">
         <Text className="text-base text-slate-400">{position}</Text>
         <Text className="text-3xl font-bold text-slate-50">{exercise.name}</Text>
@@ -106,6 +103,6 @@ export function SetScreen({ exercise, position, setNumber, previous, onLog, onSk
         <Button label="Sinto dor" className="flex-1" onPress={onPain} />
         <Button label="Parar" className="flex-1" onPress={onStop} />
       </View>
-    </ScrollView>
+    </KeyboardScroll>
   );
 }

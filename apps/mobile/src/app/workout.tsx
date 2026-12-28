@@ -1,33 +1,58 @@
 import { currentStep, type StopReason, WORKOUTS } from "@kaizen/core";
-import { router, Stack } from "expo-router";
+import { router, Stack, usePreventRemove } from "expo-router";
 import { useKeepAwake } from "expo-keep-awake";
 import { useState } from "react";
 import { Alert, PermissionsAndroid, Text, View } from "react-native";
 
 import { db } from "../db/database";
-import { lastSetFor } from "../db/repositories";
+import { lastSetFor, saveWarningSign } from "../db/repositories";
+import { newId, today } from "../device";
 import { Emergency } from "../safety/Emergency";
 import { PainForm } from "../safety/PainForm";
 import { StopOptions } from "../safety/StopOptions";
 import { Button } from "../ui/Button";
+import { usePressGuard } from "../ui/usePressGuard";
 import { SetScreen } from "../workout/SetScreen";
 import { useWorkout } from "../workout/useWorkout";
 
 const SKIP_FROM_PAIN_LEVEL = 4;
 
-type Overlay = "stop" | "pain" | "pain-then-stop" | null;
+type Overlay = "stop" | "pain" | "pain-after-stop" | null;
 
 export default function Workout() {
   useKeepAwake();
   const { session, rest, begin, log, skip, stop } = useWorkout();
   const [overlay, setOverlay] = useState<Overlay>(null);
+  const [emergency, setEmergency] = useState(false);
+  const step = session && session.finishedAt === null ? currentStep(session) : null;
+  // Rest and set screens have buttons in the same place, so a double tap must not reach the next one.
+  const guard = usePressGuard(`${rest.isResting}-${step?.exerciseIndex}-${step?.setIndex}`);
+  usePreventRemove(overlay !== null, () => setOverlay(null));
   const close = () => router.back();
 
+  function warningSign() {
+    // The screen comes first: it must show even if saving fails.
+    setOverlay(null);
+    setEmergency(true);
+    saveWarningSign(db, { id: newId(), day: today() }, Date.now());
+    stop("warning-sign");
+  }
+
+  if (emergency) return <Emergency onClose={close} />;
   if (!session) return <FirstWorkout onStart={begin} />;
-  if (session.stopReason === "warning-sign") return <Emergency onClose={close} />;
+  // The workout is already over here: saying where it hurts is optional.
+  if (overlay === "pain-after-stop") {
+    return (
+      <PainForm
+        exerciseSlug={null}
+        onSaved={() => setOverlay(null)}
+        onWarningSign={warningSign}
+        onBack={() => setOverlay(null)}
+      />
+    );
+  }
 
   const exercises = WORKOUTS[session.workout];
-  const step = session.finishedAt === null ? currentStep(session) : null;
   if (!step) {
     return (
       <View className="flex-1 justify-center gap-6 bg-slate-900 p-6">
@@ -46,14 +71,13 @@ export default function Workout() {
   const exercise = exercises[step.exerciseIndex]!;
 
   function select(reason: StopReason) {
-    if (reason === "pain") return setOverlay("pain-then-stop");
-    setOverlay(null);
+    if (reason === "warning-sign") return warningSign();
     stop(reason);
+    setOverlay(reason === "pain" ? "pain-after-stop" : null);
   }
 
   function painSaved(level: number) {
     setOverlay(null);
-    if (overlay === "pain-then-stop") return stop("pain");
     if (level < SKIP_FROM_PAIN_LEVEL) return;
     Alert.alert("Melhor pular este exercício", "Essa dor é forte o bastante para não insistir.", [
       { text: "Continuar", style: "cancel" },
@@ -70,7 +94,7 @@ export default function Workout() {
 
   if (overlay === "stop") return <StopOptions onSelect={select} onBack={() => setOverlay(null)} />;
   if (overlay) {
-    return <PainForm exerciseSlug={exercise.slug} onSaved={painSaved} onBack={() => setOverlay(null)} />;
+    return <PainForm exerciseSlug={exercise.slug} onSaved={painSaved} onWarningSign={warningSign} onBack={() => setOverlay(null)} />;
   }
 
   if (rest.isResting) {
@@ -88,7 +112,7 @@ export default function Workout() {
           <Button label="-15s" className="flex-1" onPress={() => rest.adjust(-15)} />
           <Button label="+15s" className="flex-1" onPress={() => rest.adjust(15)} />
         </View>
-        <Button label="Pular" variant="primary" onPress={rest.skip} />
+        <Button label="Pular" variant="primary" onPress={guard(rest.skip)} />
         <Button label="Parar" onPress={() => setOverlay("stop")} />
       </View>
     );
@@ -103,7 +127,7 @@ export default function Workout() {
         position={`${step.exerciseIndex + 1} de ${exercises.length}`}
         setNumber={step.setIndex + 1}
         previous={lastSetFor(db, exercise.slug)}
-        onLog={log}
+        onLog={guard(log)}
         onSkip={confirmSkip}
         onPain={() => setOverlay("pain")}
         onStop={() => setOverlay("stop")}

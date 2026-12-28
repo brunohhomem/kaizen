@@ -1,5 +1,6 @@
 import { type Session, type SetEntry, type StopReason } from "@kaizen/core";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { AppState } from "react-native";
 
 import { db } from "../db/database";
 import { lastFinishedWorkout } from "../db/repositories";
@@ -17,6 +18,14 @@ export function useWorkout() {
   const [session, setSession] = useState<Session | null>(
     () => flow.resume() ?? (lastFinishedWorkout(db) ? flow.begin(today()) : null),
   );
+
+  // The process can survive the night with this screen open.
+  useEffect(() => {
+    const subscription = AppState.addEventListener("change", (state) => {
+      if (state === "active" && session) setSession(flow.closeIfStale(session));
+    });
+    return () => subscription.remove();
+  }, [flow, session]);
 
   return {
     session,

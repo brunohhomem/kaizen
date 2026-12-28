@@ -38,6 +38,7 @@ function exerciseId(workoutId: string, position: number): string {
   return workoutId.slice(0, -2) + lastByte.toString(16).padStart(2, "0");
 }
 
+/** Once finished, a workout stays finished: a stale screen cannot open it again. */
 export function saveSession(db: Db, s: Session, now: number): void {
   transaction(db, () => {
     db.run(
@@ -45,7 +46,7 @@ export function saveSession(db: Db, s: Session, now: number): void {
        VALUES (?, ?, ?, ?, ?, ?, ?)
        ON CONFLICT (id) DO UPDATE SET
          finished_at = excluded.finished_at, stop_reason = excluded.stop_reason, updated_at = excluded.updated_at
-       WHERE finished_at IS NOT excluded.finished_at OR stop_reason IS NOT excluded.stop_reason`,
+       WHERE finished_at IS NULL AND excluded.finished_at IS NOT NULL`,
       [s.id, s.workout, s.day, s.startedAt, s.finishedAt, s.stopReason, now],
     );
     for (const [position, e] of WORKOUTS[s.workout].entries()) {
@@ -113,6 +114,18 @@ export function lastFinishedWorkout(db: Db): WorkoutKey | null {
   return row?.key ?? null;
 }
 
+export function finishedWorkoutOn(db: Db, day: string): boolean {
+  const rows = db.all(
+    `SELECT 1 FROM workout w
+     WHERE day = ? AND finished_at IS NOT NULL AND deleted_at IS NULL AND EXISTS (
+       SELECT 1 FROM set_log s JOIN workout_exercise e ON e.id = s.workout_exercise_id
+       WHERE e.workout_id = w.id AND s.deleted_at IS NULL)
+     LIMIT 1`,
+    [day],
+  );
+  return rows.length > 0;
+}
+
 export function lastSetFor(db: Db, slug: string): { amount: number; loadKg: number | null } | null {
   const [row] = db.all<{ amount: number; loadKg: number | null }>(
     `SELECT s.amount, s.load_kg AS loadKg
@@ -139,6 +152,21 @@ export function savePain(
     "INSERT INTO pain_log (id, region, level, exercise_slug, day, updated_at) VALUES (?, ?, ?, ?, ?, ?)",
     [p.id, p.region, p.level, p.exerciseSlug, p.day, now],
   );
+}
+
+const WARNING_SIGN = "warning-sign";
+
+/** Chest pain, fainting and the like. Kept with the pain records, whatever the user was doing. */
+export function saveWarningSign(db: Db, w: { id: string; day: string }, now: number): void {
+  db.run("INSERT INTO pain_log (id, region, level, day, updated_at) VALUES (?, ?, 10, ?, ?)", [
+    w.id, WARNING_SIGN, w.day, now,
+  ]);
+}
+
+export function hasWarningSign(db: Db, day: string): boolean {
+  return db.all("SELECT 1 FROM pain_log WHERE region = ? AND day = ? AND deleted_at IS NULL LIMIT 1", [
+    WARNING_SIGN, day,
+  ]).length > 0;
 }
 
 export function lastPainDay(db: Db, regions: readonly PainRegion[]): string | null {

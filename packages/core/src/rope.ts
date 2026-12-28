@@ -28,6 +28,21 @@ export function completedRounds(c: RopeConfig, elapsedSeconds: number): number {
   return phase === "work" ? round - 1 : round;
 }
 
+/** A rope session on the clock. Times are ms; `startsAt` moves forward when a pause ends. */
+export type RopeRun = { startsAt: number; pausedAt: number | null };
+
+export function ropeElapsed(run: RopeRun, now: number): number {
+  return ((run.pausedAt ?? now) - run.startsAt) / 1000;
+}
+
+export function pauseRope(run: RopeRun, now: number): RopeRun {
+  return run.pausedAt === null ? { ...run, pausedAt: now } : run;
+}
+
+export function resumeRope(run: RopeRun, now: number): RopeRun {
+  return run.pausedAt === null ? run : { startsAt: run.startsAt + now - run.pausedAt, pausedAt: null };
+}
+
 export function ropePaused(lastLegPainDay: string | null, today: string): boolean {
   return lastLegPainDay !== null && daysBetween(lastLegPainDay, today) < PAUSE_DAYS;
 }

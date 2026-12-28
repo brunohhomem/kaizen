@@ -1,15 +1,26 @@
-import { completedRounds, INITIAL_ROPE, LEG_REGIONS, ropeAt, type StopReason } from "@kaizen/core";
+import {
+  completedRounds,
+  INITIAL_ROPE,
+  LEG_REGIONS,
+  pauseRope,
+  resumeRope,
+  ropeAt,
+  ropeElapsed,
+  type RopeRun,
+  type StopReason,
+} from "@kaizen/core";
 import { useKeepAwake } from "expo-keep-awake";
-import { router, Stack } from "expo-router";
+import { router, Stack, usePreventRemove } from "expo-router";
 import { useEffect, useState } from "react";
 import { Text, Vibration, View } from "react-native";
 
 import { db } from "../db/database";
-import { saveCardio } from "../db/repositories";
+import { saveCardio, saveWarningSign } from "../db/repositories";
 import { newId, today } from "../device";
 import { Emergency } from "../safety/Emergency";
 import { PainForm } from "../safety/PainForm";
 import { StopOptions } from "../safety/StopOptions";
+import { WarningSignButton } from "../safety/WarningSignButton";
 import { Button } from "../ui/Button";
 
 const PREPARE_SECONDS = 10;
@@ -17,6 +28,7 @@ const PHASES = {
   prepare: { label: "Prepare-se", color: "bg-slate-900" },
   work: { label: "Pule", color: "bg-emerald-700" },
   rest: { label: "Descanse", color: "bg-sky-800" },
+  done: { label: "Pronto", color: "bg-slate-900" },
 };
 
 type Stage = "ready" | "running" | "stopping" | "ask-pain" | "leg-pain" | "any-pain" | "emergency";
@@ -24,46 +36,73 @@ type Stage = "ready" | "running" | "stopping" | "ask-pain" | "leg-pain" | "any-p
 export default function Rope() {
   useKeepAwake();
   const [stage, setStage] = useState<Stage>("ready");
-  const [startsAt, setStartsAt] = useState(0);
+  const [day] = useState(today);
+  const [run, setRun] = useState<RopeRun>({ startsAt: 0, pausedAt: null });
   const [now, setNow] = useState(0);
 
-  // The clock keeps running while the user picks a reason to stop.
-  const active = stage === "running" || stage === "stopping";
-  const elapsed = (now - startsAt) / 1000;
+  const running = stage === "running";
+  const elapsed = ropeElapsed(run, now);
   const moment = elapsed < 0 ? null : ropeAt(INITIAL_ROPE, elapsed);
   const phase = moment?.phase ?? "prepare";
 
   useEffect(() => {
-    if (!active) return;
+    if (!running) return;
     const interval = setInterval(() => setNow(Date.now()), 200);
     return () => clearInterval(interval);
-  }, [active]);
+  }, [running]);
 
   useEffect(() => {
-    if (active && phase !== "prepare") Vibration.vibrate(phase === "work" ? 600 : 250);
-  }, [active, phase, moment?.round]);
+    if (running && phase !== "prepare") Vibration.vibrate(phase === "work" ? 600 : 250);
+  }, [running, phase, moment?.round]);
 
+  // Only while running: the stop menu must never be replaced under the user's finger.
   useEffect(() => {
-    if (active && phase === "done") end("ask-pain");
+    if (running && phase === "done") end("ask-pain");
   });
+
+  // Back opens the stop menu, and from the menu it returns to the rope. Rounds are never lost.
+  usePreventRemove(running || stage === "stopping", () => (running ? pause() : resume()));
 
   function start() {
     const time = Date.now();
     setNow(time);
-    setStartsAt(time + PREPARE_SECONDS * 1000);
+    setRun({ startsAt: time + PREPARE_SECONDS * 1000, pausedAt: null });
+    setStage("running");
+  }
+
+  function pause() {
+    setRun(pauseRope(run, Date.now()));
+    setStage("stopping");
+  }
+
+  function resume() {
+    const time = Date.now();
+    setNow(time);
+    setRun(resumeRope(run, time));
     setStage("running");
   }
 
   function end(next: Stage) {
+    setStage(next);
     const rounds = elapsed < 0 ? 0 : completedRounds(INITIAL_ROPE, elapsed);
     if (rounds > 0) {
-      saveCardio(db, { id: newId(), day: today(), kind: "rope", minutes: null, rounds, source: "manual" }, Date.now());
+      saveCardio(db, { id: newId(), day, kind: "rope", minutes: null, rounds, source: "manual" }, Date.now());
     }
-    setStage(next);
+  }
+
+  function warningSign() {
+    // The screen comes first: it must show even if saving fails.
+    setStage("emergency");
+    saveWarningSign(db, { id: newId(), day: today() }, Date.now());
   }
 
   function select(reason: StopReason) {
-    end(reason === "warning-sign" ? "emergency" : reason === "pain" ? "any-pain" : "ask-pain");
+    if (reason === "warning-sign") {
+      warningSign();
+      end("emergency");
+    } else {
+      end(reason === "pain" ? "any-pain" : "ask-pain");
+    }
   }
 
   const close = () => router.back();
@@ -72,12 +111,18 @@ export default function Rope() {
     case "emergency":
       return <Emergency onClose={close} />;
     case "stopping":
-      return <StopOptions onSelect={select} onBack={() => setStage("running")} />;
+      return <StopOptions onSelect={select} onBack={resume} />;
     case "any-pain":
-      return <PainForm exerciseSlug="rope" onSaved={close} onBack={close} />;
+      return <PainForm exerciseSlug="rope" onSaved={close} onWarningSign={warningSign} onBack={close} />;
     case "leg-pain":
       return (
-        <PainForm regions={LEG_REGIONS} exerciseSlug="rope" onSaved={close} onBack={() => setStage("ask-pain")} />
+        <PainForm
+          regions={LEG_REGIONS}
+          exerciseSlug="rope"
+          onSaved={close}
+          onWarningSign={warningSign}
+          onBack={() => setStage("ask-pain")}
+        />
       );
     case "ask-pain":
       return (
@@ -88,6 +133,7 @@ export default function Rope() {
           </Text>
           <Button label="Não" variant="primary" onPress={close} />
           <Button label="Sim" onPress={() => setStage("leg-pain")} />
+          <WarningSignButton onPress={warningSign} />
         </View>
       );
     case "ready":
@@ -103,12 +149,10 @@ export default function Rope() {
       );
     case "running":
       return (
-        <View className={`flex-1 justify-between p-6 ${phase === "done" ? "bg-slate-900" : PHASES[phase].color}`}>
+        <View className={`flex-1 justify-between p-6 ${PHASES[phase].color}`}>
           <Stack.Screen options={{ title: "Corda" }} />
           <View className="flex-1 justify-center gap-4">
-            <Text className="text-center text-4xl font-bold text-white">
-              {phase === "done" ? "Pronto" : PHASES[phase].label}
-            </Text>
+            <Text className="text-center text-4xl font-bold text-white">{PHASES[phase].label}</Text>
             <Text className="text-center text-9xl font-bold text-white">
               {moment ? moment.remaining : Math.ceil(-elapsed)}
             </Text>
@@ -116,7 +160,7 @@ export default function Rope() {
               Tiro {moment?.round ?? 1} de {INITIAL_ROPE.rounds}
             </Text>
           </View>
-          <Button label="Parar" onPress={() => setStage("stopping")} />
+          <Button label="Parar" onPress={pause} />
         </View>
       );
   }

@@ -26,3 +26,8 @@ test("counts how many measurements are missing for a trend", () => {
   expect(pointsUntilTrend(p)).toBe(0);
   expect(pointsUntilTrend(points(["2026-11-01", 80], ["2026-11-08", 80], ["2027-01-10", 80]))).toBe(2);
 });
+
+test("no trend from a few days, which would exaggerate the change", () => {
+  expect(trend(points(["2027-01-01", 80], ["2027-01-02", 80.5], ["2027-01-03", 81]))).toBeNull();
+  expect(trend(points(["2027-01-01", 80], ["2027-01-08", 80], ["2027-01-15", 80]))).toBe(0);
+});

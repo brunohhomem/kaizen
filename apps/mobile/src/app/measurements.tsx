@@ -1,12 +1,13 @@
 import { parseDecimal, pointsUntilTrend, trend } from "@kaizen/core";
 import { router, Stack } from "expo-router";
 import { useState } from "react";
-import { Alert, ScrollView, Text, TextInput, View } from "react-native";
+import { Alert, Text, TextInput, View } from "react-native";
 
 import { db } from "../db/database";
 import { listMeasurements, type Measurement, saveMeasurement } from "../db/repositories";
 import { newId, today } from "../device";
 import { Button } from "../ui/Button";
+import { KeyboardScroll } from "../ui/KeyboardScroll";
 
 type Field = Exclude<keyof Measurement, "id" | "day">;
 
@@ -62,11 +63,7 @@ export default function Measurements() {
   }
 
   return (
-    <ScrollView
-      className="flex-1 bg-slate-900"
-      contentContainerClassName="gap-6 p-6 pb-16"
-      keyboardShouldPersistTaps="handled"
-    >
+    <KeyboardScroll contentContainerClassName="gap-6 p-6 pb-16">
       <Stack.Screen options={{ title: "Medidas" }} />
       <Trends history={history} />
 
@@ -94,11 +91,12 @@ export default function Measurements() {
       ))}
 
       <Button label={existing ? "Atualizar medidas de hoje" : "Salvar"} variant="primary" disabled={!canSave} onPress={save} />
-    </ScrollView>
+    </KeyboardScroll>
   );
 }
 
 function Trends({ history }: { history: Measurement[] }) {
+  const weightTrend = trend(history.map((m) => ({ day: m.day, value: m.weightKg })));
   const missing = pointsUntilTrend(history.map((m) => ({ day: m.day, value: m.weightKg })));
   if (missing > 0) {
     return (
@@ -106,6 +104,10 @@ function Trends({ history }: { history: Measurement[] }) {
         {missing === 1 ? "Falta 1 medição" : `Faltam ${missing} medições`} para ver a tendência.
       </Text>
     );
+  }
+
+  if (weightTrend === null) {
+    return <Text className="text-lg text-slate-300">A tendência aparece após 2 semanas de medições.</Text>;
   }
 
   const [previous, latest] = history.slice(-2);

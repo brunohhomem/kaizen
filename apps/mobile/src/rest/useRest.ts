@@ -1,10 +1,28 @@
 import { adjustRest, remainingSeconds } from "@kaizen/core";
+import Storage from "expo-sqlite/kv-store";
 import { useEffect, useState } from "react";
 import { AppState } from "react-native";
 
 import * as RestTimer from "../../modules/rest-timer";
 
 type Rest = { endsAt: number; nextLabel: string };
+
+const STORAGE_KEY = "rest";
+
+/** The rest that was running when the screen closed or the app was killed. */
+function restore(): Rest | null {
+  try {
+    const rest = JSON.parse(Storage.getItemSync(STORAGE_KEY) ?? "null") as Rest | null;
+    return rest && rest.endsAt > Date.now() ? rest : null;
+  } catch {
+    return null;
+  }
+}
+
+function remember(rest: Rest | null) {
+  if (rest) Storage.setItemSync(STORAGE_KEY, JSON.stringify(rest));
+  else Storage.removeItemSync(STORAGE_KEY);
+}
 
 /** The rest must keep working on screen even if the system refuses the notification. */
 function syncNotification(rest: Rest | null) {
@@ -17,7 +35,7 @@ function syncNotification(rest: Rest | null) {
 }
 
 export function useRest() {
-  const [rest, setRest] = useState<Rest | null>(null);
+  const [rest, setRest] = useState<Rest | null>(restore);
   const [now, setNow] = useState(Date.now);
 
   const remaining = rest ? remainingSeconds(rest.endsAt, now) : 0;
@@ -37,6 +55,7 @@ export function useRest() {
   function update(next: Rest | null) {
     setNow(Date.now());
     setRest(next);
+    remember(next);
     syncNotification(next);
   }
 
