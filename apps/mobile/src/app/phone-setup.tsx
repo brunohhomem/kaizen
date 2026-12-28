@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { AppState, Linking, PermissionsAndroid, ScrollView, Text, View } from "react-native";
 
 import * as RestTimer from "../../modules/rest-timer";
+import { ExportButton } from "../db/ExportButton";
 import { useRest } from "../rest/useRest";
 import { Button } from "../ui/Button";
 
@@ -91,6 +92,8 @@ export default function PhoneSetup() {
             : `Atraso dos últimos avisos: ${delays.map(formatDelay).join(" · ")}`}
         </Text>
       </View>
+
+      <ExportButton />
     </ScrollView>
   );
 }
