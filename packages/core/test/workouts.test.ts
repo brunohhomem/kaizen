@@ -42,4 +42,10 @@ test("only free-weight exercises ask for load, and one-sided ones are marked", (
     "lateral-raise",
   ]);
   expect(all.filter((e) => e.perSide).map((e) => e.slug)).toEqual(["trx-lunge", "one-arm-row"]);
+  expect(all.filter((e) => e.pair).map((e) => e.slug)).toEqual([
+    "romanian-deadlift",
+    "overhead-press",
+    "floor-press",
+    "lateral-raise",
+  ]);
 });
