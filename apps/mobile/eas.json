@@ -8,7 +8,12 @@
       "node": "22.24.0",
       "pnpm": "12.14.0",
       "distribution": "internal",
-      "android": { "buildType": "apk" }
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "ORG_GRADLE_PROJECT_reactNativeArchitectures": "arm64-v8a"
+      }
     },
     "development": {
       "extends": "base",
