@@ -1,0 +1,8 @@
+packages:
+  - apps/*
+  - packages/*
+
+# Mantém pares do React Native na versão exigida pelo Expo SDK 58.
+overrides:
+  react-dom: 19.3.0
+  "@react-native/metro-config": 0.88.2

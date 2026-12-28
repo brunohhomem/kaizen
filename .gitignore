@@ -1,0 +1,8 @@
+node_modules/
+.superpowers/
+*.tsbuildinfo
+.env*
+credentials.json
+
+# exportações do app: contêm dados pessoais
+kaizen-*.json
