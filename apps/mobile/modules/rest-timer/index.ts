@@ -4,6 +4,7 @@ type RestTimerNative = {
   start(endsAt: number, title: string, body: string): void;
   cancel(): void;
   canScheduleExact(): boolean;
+  recentDelays(): number[];
 };
 
 const native = requireNativeModule<RestTimerNative>("RestTimer");
@@ -20,4 +21,9 @@ export function cancel(): void {
 
 export function canScheduleExact(): boolean {
   return native.canScheduleExact();
+}
+
+/** How late the last 10 alerts fired, in ms, newest first. */
+export function recentDelays(): number[] {
+  return native.recentDelays();
 }

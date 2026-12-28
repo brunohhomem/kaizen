@@ -24,5 +24,9 @@ class RestTimerModule : Module() {
     Function("canScheduleExact") {
       RestTimer.canScheduleExact(context)
     }
+
+    Function("recentDelays") {
+      DelayLog.recent(context)
+    }
   }
 }

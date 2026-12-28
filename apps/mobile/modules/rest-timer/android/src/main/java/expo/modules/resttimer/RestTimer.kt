@@ -17,6 +17,7 @@ import androidx.core.app.NotificationManagerCompat
  */
 internal object RestTimer {
   const val EXTRA_BODY = "body"
+  const val EXTRA_ENDS_AT = "endsAt"
 
   private const val CHANNEL_RUNNING = "rest-running"
   private const val CHANNEL_DONE = "rest-done"
@@ -51,8 +52,8 @@ internal object RestTimer {
   }
 
   fun cancel(context: Context) {
-    // Extras do not take part in PendingIntent matching, so an empty body finds the same alarm.
-    alarmManager(context).cancel(alertIntent(context, ""))
+    // Extras do not take part in PendingIntent matching, so empty extras find the same alarm.
+    alarmManager(context).cancel(alertIntent(context, 0, ""))
     NotificationManagerCompat.from(context).run {
       cancel(RUNNING_ID)
       cancel(DONE_ID)
@@ -84,7 +85,7 @@ internal object RestTimer {
 
   @SuppressLint("MissingPermission")
   private fun scheduleAlert(context: Context, endsAt: Long, body: String) {
-    val alert = alertIntent(context, body)
+    val alert = alertIntent(context, endsAt, body)
     if (canScheduleExact(context)) {
       // setAlarmClock is not rate-limited in Doze, unlike setExactAndAllowWhileIdle.
       alarmManager(context).setAlarmClock(AlarmManager.AlarmClockInfo(endsAt, openApp(context)), alert)
@@ -119,11 +120,13 @@ internal object RestTimer {
       .createNotificationChannels(listOf(running, done))
   }
 
-  private fun alertIntent(context: Context, body: String): PendingIntent =
+  private fun alertIntent(context: Context, endsAt: Long, body: String): PendingIntent =
     PendingIntent.getBroadcast(
       context,
       REQUEST_CODE,
-      Intent(context, RestFinishedReceiver::class.java).putExtra(EXTRA_BODY, body),
+      Intent(context, RestFinishedReceiver::class.java)
+        .putExtra(EXTRA_BODY, body)
+        .putExtra(EXTRA_ENDS_AT, endsAt),
       PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
     )
 
