@@ -6,10 +6,12 @@
   "scripts": {
     "start": "expo start --dev-client",
     "test": "vitest run --passWithNoTests",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "check:bundle": "node scripts/check-bundle.mjs"
   },
   "dependencies": {
     "@kaizen/core": "workspace:*",
+    "babel-preset-expo": "~58.0.32",
     "expo": "~58.1.5",
     "expo-constants": "~58.0.16",
     "expo-crypto": "~58.0.9",
@@ -36,6 +38,7 @@
     "react-native-worklets": "0.13.3"
   },
   "devDependencies": {
+    "@babel/plugin-transform-react-jsx": "^7.29.17",
     "@types/react": "~19.3.0",
     "tailwindcss": "^3.4.17",
     "typescript": "~6.0.3",

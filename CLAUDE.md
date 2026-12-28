@@ -7,6 +7,7 @@ App Android pessoal de treino em casa. Spec e planos em `docs/superpowers/`.
 - `pnpm test` e `pnpm typecheck` na raiz rodam todos os pacotes.
 - `pnpm --filter mobile start`: Metro para o build `development` instalado no celular.
 - `npx expo install <pacote>` em `apps/mobile`: única forma de adicionar bibliotecas do Expo.
+- `pnpm --filter mobile check:bundle`: empacota como o build na nuvem. Rode antes de todo build.
 - `npx expo-doctor` em `apps/mobile`: confere versões e configuração.
 - `npx eas-cli build -p android --profile development|preview` em `apps/mobile`: APK na nuvem. O plano gratuito dá 15 por mês; confirme antes de gastar.
 - `npx @expo/agent-cli docs:search <termo>` em `apps/mobile`: documentação do SDK instalado. Consulte antes de usar uma API do Expo.
