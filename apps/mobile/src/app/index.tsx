@@ -54,6 +54,7 @@ export default function Today() {
         onChange={() => setState(load())}
       />
 
+      <Button label="Medidas da semana" onPress={() => router.push("/measurements")} />
       <Button label="Preparar o celular" variant="plain" onPress={() => router.push("/phone-setup")} />
     </ScrollView>
   );

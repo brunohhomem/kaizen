@@ -2,8 +2,13 @@ import "../global.css";
 
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
+import { useEffect } from "react";
+
+import { scheduleWeeklyReminder } from "../measurements/weeklyReminder";
 
 export default function RootLayout() {
+  useEffect(() => void scheduleWeeklyReminder(), []);
+
   return (
     <>
       <StatusBar style="light" />
