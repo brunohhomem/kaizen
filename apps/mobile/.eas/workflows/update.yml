@@ -1,0 +1,24 @@
+# Sends the JavaScript on main to the installed app. Native changes still need a new build.
+name: Atualizar o app
+
+on:
+  push:
+    branches: ['main']
+
+defaults:
+  tools:
+    node: 22.24.0
+    pnpm: 12.14.0
+
+jobs:
+  update:
+    name: Testar e publicar
+    type: update
+    environment: preview
+    params:
+      channel: preview
+      platform: android
+    hooks:
+      before_update:
+        - name: Testes
+          run: cd ../.. && pnpm test && pnpm typecheck

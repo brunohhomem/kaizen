@@ -11,6 +11,7 @@ App Android pessoal de treino em casa. Spec e planos em `docs/superpowers/`.
 - `npx expo-doctor` em `apps/mobile`: confere versões e configuração.
 - `npx eas-cli build -p android --profile development|preview` em `apps/mobile`: APK na nuvem. O plano gratuito dá 15 por mês; confirme antes de gastar.
 - `npx eas-cli update --channel preview --environment preview --message "<texto>"` em `apps/mobile`: envia mudanças só de JS ao app instalado, sem gastar build. O app aplica na segunda abertura.
+- Push na `main` faz isso sozinho (`apps/mobile/.eas/workflows/update.yml`), depois dos testes. O CI das PRs está em `.github/workflows/ci.yml`.
 - Mudou código nativo (`modules/`, biblioteca nativa, `app.json`)? Suba `version` no `app.json` e gere um build novo. Update só chega ao app com a mesma versão.
 - `npx @expo/agent-cli docs:search <termo>` em `apps/mobile`: documentação do SDK instalado. Consulte antes de usar uma API do Expo.
 
