@@ -8,8 +8,7 @@ export function KeyboardScroll(props: { children: ReactNode; contentContainerCla
     <KeyboardAvoidingView
       behavior="padding"
       keyboardVerticalOffset={useHeaderHeight()}
-      // NativeWind ignores className on this component.
-      style={{ flex: 1, backgroundColor: "#0f172a" }}
+      className="flex-1 bg-slate-900"
     >
       <ScrollView keyboardShouldPersistTaps="handled" {...props} />
     </KeyboardAvoidingView>
