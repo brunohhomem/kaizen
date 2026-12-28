@@ -36,6 +36,12 @@
     ],
     "experiments": {
       "typedRoutes": true
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "d3c9ef87-6add-48a4-8776-d686afec4e96"
+      }
+    },
+    "owner": "brunohhomem"
   }
 }
