@@ -17,11 +17,14 @@
     },
     "development": {
       "extends": "base",
-      "developmentClient": true
+      "developmentClient": true,
+      "channel": "development"
     },
     "preview": {
       "extends": "base",
-      "autoIncrement": true
+      "autoIncrement": true,
+      "channel": "preview",
+      "environment": "preview"
     }
   }
 }

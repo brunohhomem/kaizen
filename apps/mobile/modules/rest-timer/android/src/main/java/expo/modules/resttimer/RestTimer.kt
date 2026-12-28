@@ -19,7 +19,9 @@ internal object RestTimer {
   const val EXTRA_BODY = "body"
   const val EXTRA_ENDS_AT = "endsAt"
 
-  private const val CHANNEL_RUNNING = "rest-running"
+  // Android never raises the importance of an existing channel, so the first, silent one was replaced.
+  private const val CHANNEL_RUNNING_OLD = "rest-running"
+  private const val CHANNEL_RUNNING = "rest-countdown"
   private const val CHANNEL_DONE = "rest-done"
   private const val RUNNING_ID = 1001
   private const val DONE_ID = 1002
@@ -45,6 +47,8 @@ internal object RestTimer {
         .setUsesChronometer(true)
         .setChronometerCountDown(true)
         .setOngoing(true)
+        // Android 16 Live Update: lock screen and the chip around the camera. Older versions ignore it.
+        .setRequestPromotedOngoing(true)
         .setOnlyAlertOnce(true)
         .build()
     )
@@ -105,8 +109,13 @@ internal object RestTimer {
     val running = NotificationChannel(
       CHANNEL_RUNNING,
       "Descanso em andamento",
-      NotificationManager.IMPORTANCE_LOW
-    )
+      // Below this, the lock screen may hide it.
+      NotificationManager.IMPORTANCE_DEFAULT
+    ).apply {
+      setSound(null, null)
+      enableVibration(false)
+      lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+    }
     val done = NotificationChannel(
       CHANNEL_DONE,
       "Fim do descanso",
@@ -116,8 +125,10 @@ internal object RestTimer {
       vibrationPattern = longArrayOf(0, 400, 200, 400)
       lockscreenVisibility = Notification.VISIBILITY_PUBLIC
     }
-    context.getSystemService(NotificationManager::class.java)
-      .createNotificationChannels(listOf(running, done))
+    context.getSystemService(NotificationManager::class.java).run {
+      deleteNotificationChannel(CHANNEL_RUNNING_OLD)
+      createNotificationChannels(listOf(running, done))
+    }
   }
 
   private fun alertIntent(context: Context, endsAt: Long, body: String): PendingIntent =

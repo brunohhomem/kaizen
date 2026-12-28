@@ -85,7 +85,7 @@ canScheduleExact(): boolean
 
 Comportamento:
 
-1. `start` publica notificação fixa com `setUsesChronometer`, `setChronometerCountDown` e `setWhen(endsAt)`.
+1. `start` publica notificação fixa com `setUsesChronometer`, `setChronometerCountDown` e `setWhen(endsAt)`. Ela aparece na tela bloqueada e pede promoção a Live Update do Android 16, que o HyperOS mostra em volta da câmera. Não usa sessão de mídia, para não disputar com a música do usuário.
 2. `start` também agenda um alarme exato para `endsAt`. No disparo, um receiver remove a contagem e publica "Descanso acabou" com som e vibração.
 3. Chamar `start` de novo substitui o cronômetro anterior. Nunca há dois.
 4. `cancel` remove a notificação e o alarme.

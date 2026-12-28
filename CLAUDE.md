@@ -10,6 +10,8 @@ App Android pessoal de treino em casa. Spec e planos em `docs/superpowers/`.
 - `pnpm --filter mobile check:bundle`: empacota como o build na nuvem. Rode antes de todo build.
 - `npx expo-doctor` em `apps/mobile`: confere versões e configuração.
 - `npx eas-cli build -p android --profile development|preview` em `apps/mobile`: APK na nuvem. O plano gratuito dá 15 por mês; confirme antes de gastar.
+- `npx eas-cli update --channel preview --environment preview --message "<texto>"` em `apps/mobile`: envia mudanças só de JS ao app instalado, sem gastar build. O app aplica na segunda abertura.
+- Mudou código nativo (`modules/`, biblioteca nativa, `app.json`)? Suba `version` no `app.json` e gere um build novo. Update só chega ao app com a mesma versão.
 - `npx @expo/agent-cli docs:search <termo>` em `apps/mobile`: documentação do SDK instalado. Consulte antes de usar uma API do Expo.
 
 ## Estrutura

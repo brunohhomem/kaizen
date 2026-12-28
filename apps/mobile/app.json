@@ -2,7 +2,7 @@
   "expo": {
     "name": "Kaizen",
     "slug": "kaizen",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "platforms": [
       "android"
     ],
@@ -43,6 +43,12 @@
         "projectId": "d3c9ef87-6add-48a4-8776-d686afec4e96"
       }
     },
-    "owner": "brunohhomem"
+    "owner": "brunohhomem",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/d3c9ef87-6add-48a4-8776-d686afec4e96"
+    }
   }
 }
