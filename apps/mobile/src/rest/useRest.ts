@@ -20,8 +20,12 @@ function restore(): Rest | null {
 }
 
 function remember(rest: Rest | null) {
-  if (rest) Storage.setItemSync(STORAGE_KEY, JSON.stringify(rest));
-  else Storage.removeItemSync(STORAGE_KEY);
+  try {
+    if (rest) Storage.setItemSync(STORAGE_KEY, JSON.stringify(rest));
+    else Storage.removeItemSync(STORAGE_KEY);
+  } catch (error) {
+    console.warn("rest storage", error);
+  }
 }
 
 /** The rest must keep working on screen even if the system refuses the notification. */

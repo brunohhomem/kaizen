@@ -17,6 +17,7 @@ import { Text, Vibration, View } from "react-native";
 import { db } from "../db/database";
 import { saveCardio, saveWarningSign } from "../db/repositories";
 import { newId, today } from "../device";
+import { attempt } from "../safety/attempt";
 import { Emergency } from "../safety/Emergency";
 import { PainForm } from "../safety/PainForm";
 import { StopOptions } from "../safety/StopOptions";
@@ -91,15 +92,14 @@ export default function Rope() {
   }
 
   function warningSign() {
-    // The screen comes first: it must show even if saving fails.
     setStage("emergency");
-    saveWarningSign(db, { id: newId(), day: today() }, Date.now());
+    attempt(() => saveWarningSign(db, { id: newId(), day: today() }, Date.now()));
   }
 
   function select(reason: StopReason) {
     if (reason === "warning-sign") {
       warningSign();
-      end("emergency");
+      attempt(() => end("emergency"));
     } else {
       end(reason === "pain" ? "any-pain" : "ask-pain");
     }
