@@ -1,10 +1,11 @@
-import { dayPlan, isStale, nextWorkout } from "@kaizen/core";
+import { dayPlan, isStale, LEG_REGIONS, nextWorkout, ropePaused } from "@kaizen/core";
 import { router, Stack, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { ScrollView, Text, View } from "react-native";
 
+import { CardioCard } from "../cardio/CardioCard";
 import { db } from "../db/database";
-import { findOpenSession, lastFinishedWorkout } from "../db/repositories";
+import { cardioByDay, findOpenSession, lastFinishedWorkout, lastPainDay } from "../db/repositories";
 import { today } from "../device";
 import { Button } from "../ui/Button";
 
@@ -14,6 +15,8 @@ function load() {
     plan: dayPlan(today()),
     open: open !== null && !isStale(open, Date.now()) ? open : null,
     next: nextWorkout(lastFinishedWorkout(db)),
+    cardio: cardioByDay(db, today()),
+    ropePaused: ropePaused(lastPainDay(db, LEG_REGIONS), today()),
   };
 }
 
@@ -43,6 +46,13 @@ export default function Today() {
           onPress={() => router.push("/workout")}
         />
       </View>
+
+      <CardioCard
+        plan={plan}
+        cardio={state.cardio}
+        ropePaused={state.ropePaused}
+        onChange={() => setState(load())}
+      />
 
       <Button label="Preparar o celular" variant="plain" onPress={() => router.push("/phone-setup")} />
     </ScrollView>
