@@ -4,7 +4,7 @@ Data: 2026-12-29. Status: aguardando aprovação do usuário.
 
 **[U]** decidido pelo usuário; **[P]** proposta do Claude, pode ser corrigida.
 
-Muda as seções 6.1, 6.5 (dias da corda e pausa), 9 e o incremento 5 de `2026-12-28-app-treino-design.md`. O resto daquele documento continua valendo.
+Muda as seções 6.1, 6.5 (dias da corda e pausa), 9 e o incremento 5, e remove a 6.6, de `2026-12-28-app-treino-design.md`. O resto daquele documento continua valendo.
 
 ## 1. Por que
 
@@ -37,17 +37,16 @@ Todo treino, corda ou caminhada pode ser iniciado a qualquer momento.
 |---|---|---|
 | Dia "sem força" | "Hoje não tem força" | Deixa de existir |
 | Treinou ontem e anteontem | Nada | "Que tal descansar hoje?", com "Começar treino" no lugar de sempre |
-| Já treinou hoje | "Treinar mesmo assim" | Igual |
 | Dor na perna ou no pé nos últimos 7 dias | Botão da corda some | Aviso, com a corda disponível |
-| Sinal de alerta relatado hoje | Treino e cardio somem | O aviso vermelho e o 192 continuam em destaque; abaixo, "Treinar mesmo assim", discreto, volta a mostrar a tela Hoje completa, com treino, caminhada, corda e saco [P] |
+| Sinal de alerta relatado hoje | Treino e cardio somem | Removido do app (abaixo) |
 
-Durante o treino, um sinal de alerta continua encerrando a sessão na tela "Pare agora", sem botão de voltar ao treino.
+**Sinal de alerta e 192 saem do app inteiro** [U]: o botão, a tela "Pare agora", o aviso "Hoje não treine" e o motivo de parada. A imagem 08 deixa de ser usada. "Sinto dor" e "Parar treino" continuam, porque servem para registrar dor e encerrar a sessão.
 
 ## 3. Força
 
 - Treinos A e B, corpo todo, alternados. O próximo é sempre o seguinte da fila [U].
 - Meta: treinos por semana, padrão **4**, de 1 a 7, em Ajustes [U].
-- A semana vai de segunda a domingo. Conta **dias com treino**: dois no mesmo dia contam 1 [P]. Vale o mesmo critério de treino feito que o app já usa.
+- A semana vai de segunda a domingo. Conta **dias com treino** [P]. Vale o mesmo critério de treino feito que o app já usa.
 - Hoje mostra "Treinos da semana: 1 de 4" e marca os dias treinados na faixa da semana. Passou da meta: "5 de 4", sem alerta.
 - Sugestão de descanso: só quando houve treino nos dois dias anteriores e ainda não houve hoje [P].
 - Com 4 treinos, o volume inicial sobe de cerca de 6 para 8 séries por músculo por semana. Aceito pelo usuário ao manter o corpo todo.
@@ -60,7 +59,6 @@ Durante o treino, um sinal de alerta continua encerrando a sessão na tela "Pare
 - Cada ponto vai para o SQLite ao chegar. Se o app for encerrado, ao reabrir ele mostra a caminhada em andamento, para continuar ou terminar.
 - O tempo sai dos horários, nunca da soma de segundos. Pausa não conta tempo nem distância.
 - **App encerrado no meio:** o intervalo em que nada foi gravado conta como pausa, sem tempo, distância ou linha ligando os dois pontos. "Terminar" usa o último registro como fim. Sem atividade por 12 h, a caminhada se encerra sozinha nesse último registro, como já ocorre com o treino [P]. Perder o sinal de GPS com o app vivo não é pausa: o tempo segue.
-- **Sinal de alerta:** o botão fica sempre visível, como no treino e na corda. Usá-lo encerra e salva a caminhada e abre "Pare agora" [P].
 - Pontos imprecisos ou saltos impossíveis não entram na distância. Os limites ficam em `packages/core`, com teste.
 - Sem permissão ou sem sinal de GPS: vira só cronômetro, e o app diz isso.
 - Registro manual de minutos continua, sem valor pré-preenchido de 30 [P].
@@ -75,12 +73,12 @@ Durante o treino, um sinal de alerta continua encerrando a sessão na tela "Pare
 ## 5. Passos
 
 - Hoje mostra "5.200 de 8.000 passos" e uma barra. Meta padrão **8.000**, configurável em Ajustes [U].
-- Fonte: total do dia agregado pelo Health Connect, que evita somar em dobro celular e pulseira. Só leitura de passos.
+- Os passos são contados pelo próprio celular, sem pulseira. O Health Connect já os tem, e outro app do usuário os lê de lá [U]. Fonte: total do dia agregado pelo Health Connect. Só leitura de passos.
 - Lê ao abrir o app e ao voltar para Hoje. Sem leitura em segundo plano.
 - O total de cada dia fica guardado no banco, um registro por dia, para o histórico e a análise futura. Ao abrir, o app completa os dias que faltam, até 30 para trás, o limite padrão do Health Connect [P].
-- Sem permissão: Hoje mostra "Conectar passos". Sem dado: "Sem passos hoje no Health Connect", com a orientação de ligar a sincronização no Mi Fitness.
+- Sem permissão: Hoje mostra "Conectar passos". Sem dado: "Sem passos hoje no Health Connect".
 - Os passos não são estimados a partir do GPS.
-- **Risco aberto:** não está confirmado se o Mi Fitness envia passos ao Health Connect neste celular. Testar **antes** de construir a tela. Se não enviar, parar e decidir com o usuário.
+- Ainda assim, provar a leitura no Kaizen Dev antes de construir a tela, porque a biblioteca é nova no projeto.
 
 ## 6. Corda e saco de boxe
 
@@ -138,7 +136,7 @@ Saco de boxe                    Registrar
 - Só o Kaizen Dev, compilado neste computador. **Build na nuvem só quando o usuário mandar** [U].
 - O código nativo novo (SVG, fontes, localização, mapa, Health Connect) entra de uma vez no começo, para recompilar o mínimo.
 - `react-native-health-connect` 6 exige React Native 0.89; o projeto usa 0.88.2. Usar a linha 5 e provar que compila.
-- Ordem [P]: base nativa e prova dos passos; tema, abas e Hoje; metas e semana; caminhada e mapa; medidas; telas de treino, descanso, corda e segurança.
+- Ordem [P]: base nativa e prova dos passos; tema, abas e Hoje; metas e semana; caminhada e mapa; medidas; telas de treino, descanso, corda, dor e parar, já sem o sinal de alerta.
 
 **Pronto quando**, no celular do usuário:
 
