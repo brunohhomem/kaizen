@@ -1,6 +1,6 @@
 # Teste do cronômetro no celular
 
-No app, abra **Preparar o celular**. O próprio app mede o atraso de cada aviso e mostra os 10 últimos.
+No app, abra **Ajustes**. O próprio app mede o atraso de cada aviso e mostra os 10 últimos.
 
 ## Antes
 

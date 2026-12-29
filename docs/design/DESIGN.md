@@ -25,7 +25,6 @@ O símbolo é uma anilha vista de frente com um pedaço avançando: um pouco mel
 | `muted` | `#C3C8D2` | Texto secundário |
 | `plate` | `#FFC21A` | O que é agora: ação principal, etapa atual. Texto em cima sempre `ink` |
 | `pain` | `#FFB4AB` | Texto de dor; borda `#FF9A8F` |
-| `alert` | `#A61B12` | Só sinal de alerta: tela "Pare agora", botão de sinal de alerta e aviso "Hoje não treine" |
 
 1. Amarelo é "agora", branco é "feito", cinza é "depois".
 2. No máximo um grupo de ação amarelo por tela.
@@ -59,27 +58,26 @@ O símbolo é uma anilha vista de frente com um pedaço avançando: um pouco mel
 
 ## Telas
 
+O sinal de alerta e a tela "Pare agora" saíram do app: ignore a imagem 08 e o botão de borda vermelha nas imagens 06 e 07.
+
 | Tela | Regras |
 |---|---|
-| Hoje | Logo no topo, semana, treino do dia, caminhadas, corda e saco de boxe. Caminhada feita fica branca com check; pendente, só com borda |
+| Hoje | Logo no topo, semana, treino do dia, passos, caminhadas, corda e saco de boxe. Caminhada feita fica branca com check |
 | Série | Reps em destaque. Os três botões de esforço são a única ação amarela. Parar e Pular no topo; "Sinto dor" embaixo |
 | Descanso | Anel de 330 com traço de 37. Segmento amarelo proporcional ao tempo restante, afastado 10 do centro |
 | Corda | Tela inteira `plate` ao pular, com texto `ink`. Preparação e pausa em `ink` |
 | Sinto dor | Região escolhida em branco. Nível com + e - |
 | Parar | Motivos em lista. "Continuar treino" é a ação amarela |
-| Pare agora | Tela inteira `alert` |
 | Medidas | A tendência de 4 semanas é o destaque, em branco, subindo ou descendo |
 | Registrar | Peso e cintura grandes; opcionais em duas colunas |
 | Ajustes | Preparar o celular, testar o descanso e exportar |
 
 ### Onde a imagem perde para o código
 
-1. **Sinal de alerta:** o botão continua **primeiro** nas telas de dor e de parar, preenchido em `alert`, com o texto atual. Nas imagens ele está embaixo e só com borda; ignore.
-2. **Carga:** o rótulo continua "de anilhas" e o campo continua digitável. Os botões + e - de carga dependem do incremento 2; não criar agora.
-3. **Regiões de dor:** todas as que existem no código, não só as da imagem.
-4. **Caminhadas:** o rótulo é "Caminhada", não "Manhã" e "Tarde", porque o app não sabe o período.
-5. **Estados sem imagem** (treino feito, dia sem força, corda pausada por dor, primeiro treino, treino concluído, editor de minutos, "Hoje não treine"): manter textos e regras, aplicar o mesmo estilo.
-6. **"Fechar" na tela "Pare agora"** continua existindo, discreto.
+1. **Carga:** o rótulo continua "de anilhas" e o campo continua digitável. Os botões + e - de carga dependem do incremento 2; não criar agora.
+2. **Regiões de dor:** todas as que existem no código, não só as da imagem.
+3. **Caminhadas:** não há vagas por dia, nem "Manhã" e "Tarde". Cada caminhada feita é uma linha.
+4. **Estados sem imagem** (treino feito, sugestão de descanso, dor recente na perna, primeiro treino, treino concluído, editor de minutos, caminhada): aplicar o mesmo estilo.
 
 ## Texto e movimento
 

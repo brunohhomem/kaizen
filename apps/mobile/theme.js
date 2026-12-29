@@ -10,7 +10,6 @@ module.exports = {
     muted: "#C3C8D2",
     plate: "#FFC21A",
     pain: "#FFB4AB",
-    alert: "#A61B12",
   },
   fonts: {
     body: "Archivo-Regular",
