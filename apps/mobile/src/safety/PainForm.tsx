@@ -1,11 +1,13 @@
 import type { PainRegion } from "@kaizen/core";
 import { useState } from "react";
-import { ScrollView, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 
 import { db } from "../db/database";
 import { savePain } from "../db/repositories";
 import { newId, today } from "../device";
 import { Button } from "../ui/Button";
+import { KeyboardScroll } from "../ui/KeyboardScroll";
+import { Stepper } from "../ui/Stepper";
 
 const REGION_LABELS: Record<PainRegion, string> = {
   foot: "Pé",
@@ -22,7 +24,9 @@ const REGION_LABELS: Record<PainRegion, string> = {
   other: "Outro",
 };
 const ALL_REGIONS = Object.keys(REGION_LABELS) as PainRegion[];
-const LEVELS = Array.from({ length: 11 }, (_, level) => level);
+const MAX_LEVEL = 10;
+/** The first tap on + or - goes to the middle. Before it there is no level to save. */
+const FIRST_LEVEL = 5;
 
 type Props = {
   regions?: readonly PainRegion[];
@@ -41,33 +45,46 @@ export function PainForm({ regions = ALL_REGIONS, exerciseSlug, onSaved, onBack 
     onSaved(level);
   }
 
+  const change = (by: number) =>
+    setLevel((n) => (n === null ? FIRST_LEVEL : Math.min(MAX_LEVEL, Math.max(0, n + by))));
+
   return (
-    <ScrollView className="flex-1 bg-slate-900" contentContainerClassName="gap-5 p-6 pb-12">
-      <Text className="text-2xl font-bold text-slate-50">Onde dói?</Text>
-      <View className="flex-row flex-wrap gap-3">
+    <KeyboardScroll>
+      <Button label="Voltar" variant="plain" className="self-start px-0" onPress={onBack} />
+      <Text className="font-display text-[34px] leading-[38px] tracking-[-1px] text-chalk">Onde dói?</Text>
+      <View className="flex-row flex-wrap gap-2.5">
         {regions.map((r) => (
-          <Button
+          <Pressable
             key={r}
-            label={REGION_LABELS[r]}
-            variant={r === region ? "primary" : "secondary"}
+            accessibilityRole="button"
+            accessibilityState={{ selected: r === region }}
             onPress={() => setRegion(r)}
-          />
+            className={`min-h-12 justify-center rounded-2xl px-[18px] active:opacity-70 ${r === region ? "bg-chalk" : "bg-control"}`}
+          >
+            <Text className={`font-strong text-[16px] ${r === region ? "text-ink" : "text-chalk"}`}>{REGION_LABELS[r]}</Text>
+          </Pressable>
         ))}
       </View>
-      <Text className="text-2xl font-bold text-slate-50">Quanto, de 0 a 10?</Text>
-      <View className="flex-row flex-wrap gap-3">
-        {LEVELS.map((n) => (
-          <Button
-            key={n}
-            label={String(n)}
-            className="min-w-16"
-            variant={n === level ? "primary" : "secondary"}
-            onPress={() => setLevel(n)}
+      <View className="gap-3">
+        <Text className="font-strong text-[18px] text-chalk">Quanto, de 0 a 10?</Text>
+        <View className="rounded-3xl bg-card p-4">
+          <Stepper
+            value={level === null ? "–" : String(level)}
+            unit=""
+            onMinus={() => change(-1)}
+            onPlus={() => change(1)}
+            minusLabel="Menos dor"
+            plusLabel="Mais dor"
           />
-        ))}
+        </View>
       </View>
-      <Button label="Salvar" variant="primary" disabled={region === null || level === null} onPress={save} />
-      <Button label="Voltar" variant="plain" onPress={onBack} />
-    </ScrollView>
+      <Button
+        label="Salvar"
+        variant="primary"
+        className="mt-auto"
+        disabled={region === null || level === null}
+        onPress={save}
+      />
+    </KeyboardScroll>
   );
 }

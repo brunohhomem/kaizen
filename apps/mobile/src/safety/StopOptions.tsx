@@ -1,26 +1,35 @@
 import type { StopReason } from "@kaizen/core";
-import { Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 
 import { Button } from "../ui/Button";
+import { KeyboardScroll } from "../ui/KeyboardScroll";
 
 const OPTIONS: { reason: StopReason; label: string }[] = [
   { reason: "time", label: "Acabou o tempo" },
-  { reason: "tired", label: "Cansaço" },
-  { reason: "pain", label: "Dor em músculo ou articulação" },
+  { reason: "tired", label: "Cansei" },
+  { reason: "pain", label: "Estou com dor" },
 ];
 
 export function StopOptions({ onSelect, onBack }: { onSelect: (reason: StopReason) => void; onBack: () => void }) {
   return (
-    <View className="flex-1 justify-center gap-4 bg-slate-900 p-6">
-      <Text className="mb-2 text-2xl font-bold text-slate-50">Por que parar?</Text>
-      {OPTIONS.map(({ reason, label }) => (
-        <Button
-          key={reason}
-          label={label}
-          onPress={() => onSelect(reason)}
-        />
-      ))}
-      <Button label="Voltar" onPress={onBack} variant="plain" />
-    </View>
+    <KeyboardScroll>
+      <View className="mt-12 gap-3">
+        <Text className="font-display text-[34px] leading-[38px] tracking-[-1px] text-chalk">Parar por quê?</Text>
+        <Text className="font-body text-[17px] text-muted">O que você já fez fica salvo.</Text>
+      </View>
+      <View className="gap-3">
+        {OPTIONS.map(({ reason, label }) => (
+          <Pressable
+            key={reason}
+            accessibilityRole="button"
+            onPress={() => onSelect(reason)}
+            className="min-h-[68px] justify-center rounded-2xl bg-control px-5 active:opacity-70"
+          >
+            <Text className="font-strong text-[19px] text-chalk">{label}</Text>
+          </Pressable>
+        ))}
+      </View>
+      <Button label="Continuar" variant="primary" className="mt-auto" onPress={onBack} />
+    </KeyboardScroll>
   );
 }
