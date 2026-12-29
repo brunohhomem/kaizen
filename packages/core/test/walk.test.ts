@@ -14,6 +14,22 @@ test("standing still, bad accuracy and jumps add nothing", () => {
   expect(walkDistance([[fix(0, 0), fix(5, 0.003)]])).toBe(0);
 });
 
+test("one bad point after a long stop adds nothing, during the walk and at its end", () => {
+  const still = Array.from({ length: 121 }, (_, i) => fix(i * 5, 0));
+  const jump = fix(605, 0.0027);
+  const back = Array.from({ length: 60 }, (_, i) => fix(610 + i * 5, 0));
+  expect(walkDistance([[...still, jump]])).toBe(0);
+  expect(walkDistance([[...still, jump, ...back]])).toBe(0);
+  // With few points while still, as the phone sends them.
+  expect(walkDistance([[fix(0, 0), fix(600, 0.0027), fix(605, 0.00001), fix(900, 0)]])).toBe(0);
+});
+
+test("walking on after a long stop still counts", () => {
+  const still = Array.from({ length: 121 }, (_, i) => fix(i * 5, 0));
+  const walking = Array.from({ length: 21 }, (_, i) => fix(605 + i * 5, i * 0.00005));
+  expect(walkDistance([[...still, ...walking]])).toBeGreaterThan(95);
+});
+
 test("drift smaller than the accuracy of the signal adds nothing", () => {
   expect(walkDistance([[fix(0, 0, 25), fix(10, 0.00014, 25), fix(20, 0, 25), fix(30, 0.00014, 25)]])).toBe(0);
 });

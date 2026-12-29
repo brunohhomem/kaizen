@@ -7,7 +7,7 @@ import { CardioCard } from "../../cardio/CardioCard";
 import { db } from "../../db/database";
 import { cardioByDay, lastFinishedWorkout, lastPainDay } from "../../db/repositories";
 import { getGoals, trainedDays } from "../../db/routine";
-import { closeForgottenWalk, openWalk } from "../../db/walks";
+import { openWalk } from "../../db/walks";
 import { today } from "../../device";
 import { useSteps } from "../../steps/useSteps";
 import { StepsCard } from "../../today/StepsCard";
@@ -15,13 +15,14 @@ import { StrengthCard } from "../../today/StrengthCard";
 import { WeekStrip } from "../../today/WeekStrip";
 import { Symbol } from "../../ui/icons";
 import { KeyboardScroll } from "../../ui/KeyboardScroll";
+import { closeForgotten } from "../../walk/tracker";
 import { resumeSession } from "../../workout/workoutFlow";
 
 function load() {
   const day = today();
   // First, because closing a forgotten workout changes which one comes next.
   const open = resumeSession(db, Date.now());
-  closeForgottenWalk(db, Date.now());
+  closeForgotten();
   const week = weekDays(day);
   // Two days more, because the rest suggestion on a Monday looks at the weekend.
   const trained = trainedDays(db, addDays(week[0]!, -2), week[6]!);

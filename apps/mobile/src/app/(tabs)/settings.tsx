@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useFocusEffect } from "expo-router";
+import { useCallback, useState } from "react";
 import { AppState, Linking, PermissionsAndroid, Text, View } from "react-native";
 
 import * as RestTimer from "../../../modules/rest-timer";
@@ -27,7 +28,7 @@ export default function Settings() {
   const [delays, setDelays] = useState<number[]>([]);
 
   // Settings change and alerts fire while the app is in the background, so read again on return.
-  useEffect(() => {
+  useFocusEffect(useCallback(() => {
     const refresh = () => {
       PermissionsAndroid.check(NOTIFICATIONS).then(setAllowed);
       setExact(RestTimer.canScheduleExact());
@@ -36,7 +37,7 @@ export default function Settings() {
     refresh();
     const subscription = AppState.addEventListener("change", refresh);
     return () => subscription.remove();
-  }, [rest.isResting]);
+  }, [rest.isResting]));
 
   function changeGoal(field: keyof Goals, by: number) {
     saveGoals(db, { ...goals, [field]: goals[field] + by }, newId, Date.now());

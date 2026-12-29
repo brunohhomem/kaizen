@@ -19,21 +19,32 @@ function metersBetween(a: Fix, b: Fix): number {
   return 2 * EARTH_RADIUS_M * Math.asin(Math.sqrt(h));
 }
 
-/** The fixes of one segment without bad signal, jumps and drift. */
+const isWalkable = (from: Fix, to: Fix) => metersBetween(from, to) <= (MAX_SPEED_MPS * (to.at - from.at)) / 1000;
+
+/** Within the error of the signal it is not a movement. */
+const hasMoved = (from: Fix, to: Fix) => metersBetween(from, to) >= Math.max(MIN_MOVE_M, to.accuracy ?? 0);
+
+/**
+ * The fixes of one segment without bad signal, jumps and drift.
+ * After a long stop the time alone would allow a big jump, so each point waits for the next one to
+ * confirm it: a jump comes right back to where the user was.
+ */
 function cleanSegment(fixes: readonly Fix[]): Fix[] {
   const kept: Fix[] = [];
+  let waiting: { fix: Fix; before: Fix } | null = null;
+  let before: Fix | null = null;
   for (const fix of fixes) {
-    const accuracy = fix.accuracy ?? 0;
-    if (accuracy > MAX_ACCURACY_M) continue;
+    if ((fix.accuracy ?? 0) > MAX_ACCURACY_M) continue;
+    if (waiting && hasMoved(kept.at(-1)!, fix) && isWalkable(waiting.fix, fix)) kept.push(waiting.fix);
+    waiting = null;
     const last = kept.at(-1);
-    if (last) {
-      const moved = metersBetween(last, fix);
-      // Within the error of the signal: keep the reference, so slow steps still add up.
-      if (moved < Math.max(MIN_MOVE_M, accuracy)) continue;
-      if (moved > (MAX_SPEED_MPS * (fix.at - last.at)) / 1000) continue;
-    }
-    kept.push(fix);
+    if (!last) kept.push(fix);
+    // Without movement the reference stays, so slow steps still add up.
+    else if (hasMoved(last, fix) && isWalkable(last, fix)) waiting = { fix, before: before! };
+    before = fix;
   }
+  // Nothing comes after the last point, so it is compared with the one right before it.
+  if (waiting && isWalkable(waiting.before, waiting.fix)) kept.push(waiting.fix);
   return kept;
 }
 

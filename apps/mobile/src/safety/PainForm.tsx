@@ -50,7 +50,7 @@ export function PainForm({ regions = ALL_REGIONS, exerciseSlug, onSaved, onBack 
 
   return (
     <KeyboardScroll>
-      <Button label="Voltar" variant="plain" className="self-start px-0" onPress={onBack} />
+      <Button label="Voltar" variant="link" onPress={onBack} />
       <Text className="font-display text-[34px] leading-[38px] tracking-[-1px] text-chalk">Onde dói?</Text>
       <View className="flex-row flex-wrap gap-2.5">
         {regions.map((r) => (

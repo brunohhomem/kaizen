@@ -3,7 +3,7 @@ import { PermissionsAndroid } from "react-native";
 
 import { colors } from "../../theme";
 import { db } from "../db/database";
-import { openWalk } from "../db/walks";
+import { closeForgottenWalk, openWalk } from "../db/walks";
 
 export const LOCATION_TASK = "walk-location";
 
@@ -11,6 +11,13 @@ export const LOCATION_TASK = "walk-location";
 export type TrackingMode = "gps" | "timer";
 
 export const isWalking = () => openWalk(db)?.segments.some((s) => s.endedAt === null) ?? false;
+
+/** Ends a walk without activity for 12 h, and turns off its GPS. */
+export function closeForgotten(): void {
+  const before = openWalk(db);
+  closeForgottenWalk(db, Date.now());
+  if (before && !openWalk(db)) void stopTracking();
+}
 
 /** Starts the GPS with a fixed notification, which keeps it running with the screen off. */
 export async function startTracking({ ask }: { ask: boolean }): Promise<TrackingMode> {

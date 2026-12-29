@@ -3,15 +3,15 @@ import { useEffect, useMemo, useState } from "react";
 import { AppState } from "react-native";
 
 import { db } from "../db/database";
-import { closeForgottenWalk, finishWalk, openWalk, pauseWalk, resumeWalk, startWalk, touchWalk, walkRoute } from "../db/walks";
+import { finishWalk, openWalk, pauseWalk, resumeWalk, startWalk, touchWalk, walkRoute } from "../db/walks";
 import { newId, today } from "../device";
-import { startTracking, stopTracking, type TrackingMode } from "./tracker";
+import { closeForgotten, startTracking, stopTracking, type TrackingMode } from "./tracker";
 
 const READ_MS = 3000;
 const TOUCH_MS = 15_000;
 
 function read() {
-  closeForgottenWalk(db, Date.now());
+  closeForgotten();
   const walk = openWalk(db);
   return { walk, route: walk ? walkRoute(db, walk.id) : [] };
 }

@@ -136,7 +136,7 @@ export default function Rope() {
       case "ready":
         return (
           <KeyboardScroll>
-            <Button label="Voltar" variant="plain" className="self-start px-0" onPress={close} />
+            <Button label="Voltar" variant="link" onPress={close} />
             <View className="flex-1 justify-center gap-5">
               <Text className="font-display text-[38px] tracking-[-1px] text-chalk">{ROUNDS} tiros</Text>
               <Text className="font-body text-[17px] leading-6 text-muted">

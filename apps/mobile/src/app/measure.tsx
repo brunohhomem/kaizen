@@ -73,7 +73,7 @@ export default function Measure() {
 
   return (
     <KeyboardScroll>
-      <Button label="Cancelar" variant="plain" className="self-start px-0" onPress={() => router.back()} />
+      <Button label="Cancelar" variant="link" onPress={() => router.back()} />
       <Text className="font-display text-[32px] leading-[36px] tracking-[-1px] text-chalk">
         Medidas de {weekdayName(day)}
       </Text>

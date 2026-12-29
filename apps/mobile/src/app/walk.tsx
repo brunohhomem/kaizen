@@ -1,7 +1,7 @@
-import { router, Stack } from "expo-router";
-import { useEffect } from "react";
-import { Linking, Text, View } from "react-native";
 import * as Location from "expo-location";
+import { router, Stack } from "expo-router";
+import { useEffect, useRef } from "react";
+import { Linking, Text, View } from "react-native";
 
 import { Button } from "../ui/Button";
 import { usePressGuard } from "../ui/usePressGuard";
@@ -14,16 +14,21 @@ export default function WalkScreen() {
   const guard = usePressGuard(String(paused));
 
   // Opening this screen is the request to start. With a walk open, it only shows it.
+  const opened = useRef(false);
   useEffect(() => {
-    if (!walk) start();
-  }, []);
+    if (walk) opened.current = true;
+    else if (opened.current) router.back(); // it ended by itself, after 12 h without activity
+    else start();
+  });
 
   if (!walk) return <View className="flex-1 bg-ink" />;
 
   async function allowGps() {
     const { granted, canAskAgain } = await Location.getForegroundPermissionsAsync();
-    if (granted || canAskAgain) askForGps();
-    else void Linking.openSettings();
+    if (granted && !(await Location.hasServicesEnabledAsync())) {
+      await Linking.sendIntent("android.settings.LOCATION_SOURCE_SETTINGS");
+    } else if (granted || canAskAgain) askForGps();
+    else await Linking.openSettings();
   }
 
   function end() {
@@ -50,7 +55,7 @@ export default function WalkScreen() {
             <Text className="text-center font-body text-[16px] text-muted">
               Para ver a distância e o trajeto, ligue a localização do celular e permita a localização precisa.
             </Text>
-            <Button label="Permitir localização" onPress={allowGps} />
+            <Button label="Ligar a localização" onPress={allowGps} />
           </View>
         )}
       </View>
