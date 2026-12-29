@@ -4,16 +4,15 @@ import { Alert, Text, View } from "react-native";
 
 import { MinutesEditor } from "../cardio/MinutesEditor";
 import { db } from "../db/database";
-import { cardioByDay, saveCardio } from "../db/repositories";
-import { deleteWalk, getWalk, walkRoute } from "../db/walks";
+import { cardioById, saveCardio } from "../db/repositories";
+import { deleteWalk, walkRoute } from "../db/walks";
 import { Button } from "../ui/Button";
 import { KeyboardScroll } from "../ui/KeyboardScroll";
 import { RouteMap } from "../walk/RouteMap";
 import { WalkNumbers } from "../walk/WalkNumbers";
 
 function load(id: string) {
-  const walk = getWalk(db, id);
-  const entry = walk && cardioByDay(db, walk.day).find((c) => c.id === id);
+  const entry = cardioById(db, id);
   return entry ? { entry, route: walkRoute(db, id) } : null;
 }
 
@@ -33,7 +32,7 @@ export default function WalkSummary() {
   const { entry, route } = data;
 
   function confirmDelete() {
-    Alert.alert("Apagar a caminhada?", "O trajeto também é apagado e não volta.", [
+    Alert.alert("Apagar a caminhada?", "Se houver trajeto, ele também é apagado e não volta.", [
       { text: "Cancelar", style: "cancel" },
       {
         text: "Apagar",

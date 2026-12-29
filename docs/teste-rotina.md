@@ -13,7 +13,7 @@ No **Kaizen Dev**, versão 1.2.0. Não guarde no repositório nenhuma captura co
 4. Pause, ande um pouco e continue. O trecho da pausa não conta e não aparece ligado no mapa.
 5. No meio de uma caminhada, force a parada do app nas configurações do Android, espere 2 min e abra de novo. A caminhada aparece pausada, sem o tempo em que o app ficou fechado.
 6. Em modo avião, comece uma caminhada. O tempo conta e o trajeto aparece, mesmo sem as ruas.
-7. Apague uma caminhada de teste. Ela some de Hoje.
+7. Apague uma caminhada de teste. Ela some de Hoje. Em "Dias anteriores", os dias de antes do app mostram só os passos.
 
 ## Treino
 

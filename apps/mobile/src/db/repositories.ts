@@ -183,13 +183,19 @@ export function deleteCardio(db: Db, id: string, now: number): void {
 }
 
 /** Leaves out the walk still in progress. */
-export function cardioByDay(db: Db, day: string): Cardio[] {
+function findCardio(db: Db, where: string, params: unknown[]): Cardio[] {
   return db.all<Cardio>(
     `SELECT id, day, kind, minutes, rounds, distance_m AS distanceM, source FROM cardio_log
-     WHERE day = ? AND deleted_at IS NULL AND (started_at IS NULL OR ended_at IS NOT NULL) ORDER BY id`,
-    [day],
+     WHERE ${where} AND deleted_at IS NULL AND (started_at IS NULL OR ended_at IS NOT NULL) ORDER BY id`,
+    params,
   );
 }
+
+export const cardioByDay = (db: Db, day: string): Cardio[] => findCardio(db, "day = ?", [day]);
+
+export const cardioById = (db: Db, id: string): Cardio | null => findCardio(db, "id = ?", [id])[0] ?? null;
+
+export const walksBefore = (db: Db, day: string): Cardio[] => findCardio(db, "kind = 'walk' AND day < ?", [day]);
 
 const MEASUREMENT_COLUMNS: Record<Exclude<keyof Measurement, "id" | "day">, string> = {
   weightKg: "weight_kg",

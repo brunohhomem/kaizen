@@ -32,6 +32,7 @@ export default function RootLayout() {
         <Stack.Screen name="measure" dangerouslySingular options={{ headerShown: false }} />
         <Stack.Screen name="walk" dangerouslySingular />
         <Stack.Screen name="walk-summary" dangerouslySingular />
+        <Stack.Screen name="history" dangerouslySingular />
       </Stack>
     </>
   );
