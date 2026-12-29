@@ -4,11 +4,8 @@ import { beforeEach, expect, test } from "vitest";
 import {
   findOpenSession,
   finishedWorkoutOn,
-  hasWarningSign,
   lastFinishedWorkout,
-  lastPainDay,
   saveSession,
-  saveWarningSign,
 } from "../src/db/repositories";
 import { type Db, migrate } from "../src/db/schema";
 import { createWorkoutFlow, resumeSession } from "../src/workout/workoutFlow";
@@ -95,11 +92,8 @@ test("knows whether a workout was done on a day", () => {
   expect(finishedWorkoutOn(db, "2026-12-29")).toBe(false);
 });
 
-test("a warning sign is recorded even with no sets done", () => {
-  flow.stop(flow.begin(MONDAY), "warning-sign");
+test("stopping a workout with no sets leaves nothing open", () => {
+  flow.stop(flow.begin(MONDAY), "tired");
   expect(findOpenSession(db)).toBeNull();
-  saveWarningSign(db, { id: uuidv7(clock, new Uint8Array(10)), day: MONDAY }, clock);
-  expect(hasWarningSign(db, MONDAY)).toBe(true);
-  expect(hasWarningSign(db, "2026-12-29")).toBe(false);
-  expect(lastPainDay(db, ["knee"])).toBeNull();
+  expect(lastFinishedWorkout(db)).toBeNull();
 });

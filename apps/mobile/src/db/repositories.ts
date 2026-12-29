@@ -154,21 +154,6 @@ export function savePain(
   );
 }
 
-const WARNING_SIGN = "warning-sign";
-
-/** Chest pain, fainting and the like. Kept with the pain records, whatever the user was doing. */
-export function saveWarningSign(db: Db, w: { id: string; day: string }, now: number): void {
-  db.run("INSERT INTO pain_log (id, region, level, day, updated_at) VALUES (?, ?, 10, ?, ?)", [
-    w.id, WARNING_SIGN, w.day, now,
-  ]);
-}
-
-export function hasWarningSign(db: Db, day: string): boolean {
-  return db.all("SELECT 1 FROM pain_log WHERE region = ? AND day = ? AND deleted_at IS NULL LIMIT 1", [
-    WARNING_SIGN, day,
-  ]).length > 0;
-}
-
 export function lastPainDay(db: Db, regions: readonly PainRegion[]): string | null {
   const [row] = db.all<{ day: string | null }>(
     `SELECT max(day) AS day FROM pain_log

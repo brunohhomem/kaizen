@@ -6,7 +6,6 @@ import { db } from "../db/database";
 import { savePain } from "../db/repositories";
 import { newId, today } from "../device";
 import { Button } from "../ui/Button";
-import { WarningSignButton } from "./WarningSignButton";
 
 const REGION_LABELS: Record<PainRegion, string> = {
   foot: "Pé",
@@ -29,11 +28,10 @@ type Props = {
   regions?: readonly PainRegion[];
   exerciseSlug: string | null;
   onSaved: (level: number) => void;
-  onWarningSign: () => void;
   onBack: () => void;
 };
 
-export function PainForm({ regions = ALL_REGIONS, exerciseSlug, onSaved, onWarningSign, onBack }: Props) {
+export function PainForm({ regions = ALL_REGIONS, exerciseSlug, onSaved, onBack }: Props) {
   const [region, setRegion] = useState<PainRegion | null>(null);
   const [level, setLevel] = useState<number | null>(null);
 
@@ -45,7 +43,6 @@ export function PainForm({ regions = ALL_REGIONS, exerciseSlug, onSaved, onWarni
 
   return (
     <ScrollView className="flex-1 bg-slate-900" contentContainerClassName="gap-5 p-6 pb-12">
-      <WarningSignButton onPress={onWarningSign} />
       <Text className="text-2xl font-bold text-slate-50">Onde dói?</Text>
       <View className="flex-row flex-wrap gap-3">
         {regions.map((r) => (

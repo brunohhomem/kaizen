@@ -2,7 +2,7 @@ import { type WorkoutKey, WORKOUTS } from "./workouts";
 
 /** How many more reps the user could still do. */
 export type Effort = "0-1" | "2-3" | "4+";
-export type StopReason = "time" | "tired" | "pain" | "warning-sign";
+export type StopReason = "time" | "tired" | "pain";
 export type PainRegion =
   | "foot"
   | "ankle"

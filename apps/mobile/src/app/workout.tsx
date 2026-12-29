@@ -5,10 +5,7 @@ import { useState } from "react";
 import { Alert, PermissionsAndroid, Text, View } from "react-native";
 
 import { db } from "../db/database";
-import { lastSetFor, saveWarningSign } from "../db/repositories";
-import { newId, today } from "../device";
-import { attempt } from "../safety/attempt";
-import { Emergency } from "../safety/Emergency";
+import { lastSetFor } from "../db/repositories";
 import { PainForm } from "../safety/PainForm";
 import { StopOptions } from "../safety/StopOptions";
 import { Button } from "../ui/Button";
@@ -24,7 +21,6 @@ export default function Workout() {
   useKeepAwake();
   const { session, rest, begin, log, skip, stop } = useWorkout();
   const [overlay, setOverlay] = useState<Overlay>(null);
-  const [emergency, setEmergency] = useState(false);
   const [stoppedAt, setStoppedAt] = useState<string | null>(null);
   const step = session && session.finishedAt === null ? currentStep(session) : null;
   // Rest and set screens have buttons in the same place, so a double tap must not reach the next one.
@@ -32,14 +28,6 @@ export default function Workout() {
   usePreventRemove(overlay !== null, () => setOverlay(null));
   const close = () => router.back();
 
-  function warningSign() {
-    setOverlay(null);
-    setEmergency(true);
-    attempt(() => saveWarningSign(db, { id: newId(), day: today() }, Date.now()));
-    attempt(() => stop("warning-sign"));
-  }
-
-  if (emergency) return <Emergency onClose={close} />;
   if (!session) return <FirstWorkout onStart={begin} />;
   // The workout is already over here: saying where it hurts is optional.
   if (overlay === "pain-after-stop") {
@@ -47,7 +35,6 @@ export default function Workout() {
       <PainForm
         exerciseSlug={stoppedAt}
         onSaved={() => setOverlay(null)}
-        onWarningSign={warningSign}
         onBack={() => setOverlay(null)}
       />
     );
@@ -72,7 +59,6 @@ export default function Workout() {
   const exercise = exercises[step.exerciseIndex]!;
 
   function select(reason: StopReason) {
-    if (reason === "warning-sign") return warningSign();
     setStoppedAt(exercise.slug);
     stop(reason);
     setOverlay(reason === "pain" ? "pain-after-stop" : null);
@@ -96,7 +82,7 @@ export default function Workout() {
 
   if (overlay === "stop") return <StopOptions onSelect={select} onBack={() => setOverlay(null)} />;
   if (overlay) {
-    return <PainForm exerciseSlug={exercise.slug} onSaved={painSaved} onWarningSign={warningSign} onBack={() => setOverlay(null)} />;
+    return <PainForm exerciseSlug={exercise.slug} onSaved={painSaved} onBack={() => setOverlay(null)} />;
   }
 
   if (rest.isResting) {

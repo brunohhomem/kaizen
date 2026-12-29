@@ -5,7 +5,7 @@ import { AppState, ScrollView, Text, View } from "react-native";
 
 import { CardioCard } from "../cardio/CardioCard";
 import { db } from "../db/database";
-import { cardioByDay, finishedWorkoutOn, hasWarningSign, lastFinishedWorkout, lastPainDay } from "../db/repositories";
+import { cardioByDay, finishedWorkoutOn, lastFinishedWorkout, lastPainDay } from "../db/repositories";
 import { today } from "../device";
 import { Button } from "../ui/Button";
 import { resumeSession } from "../workout/workoutFlow";
@@ -20,7 +20,6 @@ function load() {
     plan: dayPlan(day),
     next: nextWorkout(lastFinishedWorkout(db)),
     done: finishedWorkoutOn(db, day),
-    warning: hasWarningSign(db, day),
     cardio: cardioByDay(db, day),
     ropePaused: ropePaused(lastPainDay(db, LEG_REGIONS), day),
   };
@@ -72,34 +71,23 @@ export default function Today() {
     <ScrollView className="flex-1 bg-slate-900" contentContainerClassName="gap-6 p-6 pb-12">
       <Stack.Screen options={{ title: "Hoje" }} />
 
-      {state.warning ? (
-        <View className="gap-3 rounded-3xl bg-red-800 p-5">
-          <Text className="text-2xl font-bold text-white">Hoje não treine</Text>
-          <Text className="text-lg text-white">
-            Você relatou um sinal de alerta. Se ainda não foi avaliado, procure atendimento imediato ou ligue 192 (SAMU).
-          </Text>
-        </View>
-      ) : (
-        <View className="gap-4 rounded-3xl bg-slate-800 p-5">
-          <Text className="text-2xl font-bold text-slate-50">{strength.title}</Text>
-          <Text className="text-base text-slate-300">{strength.text}</Text>
-          <Button
-            label={strength.button}
-            variant={strength.main ? "primary" : "secondary"}
-            onPress={() => router.push("/workout")}
-          />
-        </View>
-      )}
-
-      {!state.warning && (
-        <CardioCard
-          key={state.day}
-          plan={state.plan}
-          cardio={state.cardio}
-          ropePaused={state.ropePaused}
-          onChange={() => setState(load())}
+      <View className="gap-4 rounded-3xl bg-slate-800 p-5">
+        <Text className="text-2xl font-bold text-slate-50">{strength.title}</Text>
+        <Text className="text-base text-slate-300">{strength.text}</Text>
+        <Button
+          label={strength.button}
+          variant={strength.main ? "primary" : "secondary"}
+          onPress={() => router.push("/workout")}
         />
-      )}
+      </View>
+
+      <CardioCard
+        key={state.day}
+        plan={state.plan}
+        cardio={state.cardio}
+        ropePaused={state.ropePaused}
+        onChange={() => setState(load())}
+      />
 
       <Button label="Medidas da semana" onPress={() => router.push("/measurements")} />
       <Button label="Preparar o celular" variant="plain" onPress={() => router.push("/phone-setup")} />

@@ -15,13 +15,10 @@ import { useEffect, useState } from "react";
 import { Text, Vibration, View } from "react-native";
 
 import { db } from "../db/database";
-import { saveCardio, saveWarningSign } from "../db/repositories";
+import { saveCardio } from "../db/repositories";
 import { newId, today } from "../device";
-import { attempt } from "../safety/attempt";
-import { Emergency } from "../safety/Emergency";
 import { PainForm } from "../safety/PainForm";
 import { StopOptions } from "../safety/StopOptions";
-import { WarningSignButton } from "../safety/WarningSignButton";
 import { Button } from "../ui/Button";
 
 const PREPARE_SECONDS = 10;
@@ -32,7 +29,7 @@ const PHASES = {
   done: { label: "Pronto", color: "bg-slate-900" },
 };
 
-type Stage = "ready" | "running" | "stopping" | "ask-pain" | "leg-pain" | "any-pain" | "emergency";
+type Stage = "ready" | "running" | "stopping" | "ask-pain" | "leg-pain" | "any-pain";
 
 export default function Rope() {
   useKeepAwake();
@@ -91,36 +88,23 @@ export default function Rope() {
     }
   }
 
-  function warningSign() {
-    setStage("emergency");
-    attempt(() => saveWarningSign(db, { id: newId(), day: today() }, Date.now()));
-  }
-
   function select(reason: StopReason) {
-    if (reason === "warning-sign") {
-      warningSign();
-      attempt(() => end("emergency"));
-    } else {
-      end(reason === "pain" ? "any-pain" : "ask-pain");
-    }
+    end(reason === "pain" ? "any-pain" : "ask-pain");
   }
 
   const close = () => router.back();
 
   switch (stage) {
-    case "emergency":
-      return <Emergency onClose={close} />;
     case "stopping":
       return <StopOptions onSelect={select} onBack={resume} />;
     case "any-pain":
-      return <PainForm exerciseSlug="rope" onSaved={close} onWarningSign={warningSign} onBack={close} />;
+      return <PainForm exerciseSlug="rope" onSaved={close} onBack={close} />;
     case "leg-pain":
       return (
         <PainForm
           regions={LEG_REGIONS}
           exerciseSlug="rope"
           onSaved={close}
-          onWarningSign={warningSign}
           onBack={() => setStage("ask-pain")}
         />
       );
@@ -133,7 +117,6 @@ export default function Rope() {
           </Text>
           <Button label="Não" variant="primary" onPress={close} />
           <Button label="Sim" onPress={() => setStage("leg-pain")} />
-          <WarningSignButton onPress={warningSign} />
         </View>
       );
     case "ready":
