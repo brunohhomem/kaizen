@@ -1,6 +1,6 @@
 # Rotina flexível, caminhada com GPS e visual: design
 
-Data: 2026-12-29. Status: aguardando aprovação do usuário.
+Data: 2026-12-29. Status: aprovado pelo usuário em 2026-12-29.
 
 **[U]** decidido pelo usuário; **[P]** proposta do Claude, pode ser corrigida.
 
