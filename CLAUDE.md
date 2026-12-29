@@ -5,13 +5,14 @@ App Android pessoal de treino em casa. Spec e planos em `docs/superpowers/`.
 ## Comandos
 
 - `pnpm test` e `pnpm typecheck` na raiz rodam todos os pacotes.
-- `pnpm --filter mobile start`: Metro para o build `development` instalado no celular.
+- `pnpm --filter mobile build:dev`: compila o "Kaizen Dev" neste computador (Java 17 e SDK do Android), sem gastar build. É um app separado; instale com `adb install -r`. Teste nele antes de pedir um build na nuvem.
+- `pnpm --filter mobile start`: Metro para o "Kaizen Dev" no celular. Por USB, rode antes `adb reverse tcp:8081 tcp:8081`.
 - `npx expo install <pacote>` em `apps/mobile`: única forma de adicionar bibliotecas do Expo.
 - `pnpm --filter mobile check:bundle`: empacota como o build na nuvem. Rode antes de todo build.
 - `npx expo-doctor` em `apps/mobile`: confere versões e configuração.
 - `npx eas-cli build -p android --profile development|preview` em `apps/mobile`: APK na nuvem. O plano gratuito dá 15 por mês; confirme antes de gastar.
 - `npx eas-cli update --channel preview --environment preview --message "<texto>"` em `apps/mobile`: envia mudanças só de JS ao app instalado, sem gastar build. O app aplica na segunda abertura.
-- Push na `main` faz isso sozinho (`apps/mobile/.eas/workflows/update.yml`), depois dos testes. O CI das PRs está em `.github/workflows/ci.yml`.
+- Nada roda sozinho no Expo: push na `main` não gera build nem update. `apps/mobile/.eas/workflows/update.yml` testa e envia o update, só quando chamado à mão. O CI das PRs está em `.github/workflows/ci.yml`.
 - Mudou código nativo (`modules/`, biblioteca nativa, `app.json`)? Suba `version` no `app.json` e gere um build novo. Update só chega ao app com a mesma versão.
 - `npx @expo/agent-cli docs:search <termo>` em `apps/mobile`: documentação do SDK instalado. Consulte antes de usar uma API do Expo.
 
@@ -31,7 +32,7 @@ App Android pessoal de treino em casa. Spec e planos em `docs/superpowers/`.
 - Dias são texto local `YYYY-MM-DD`; instantes são ms desde a época.
 - `loadKg` é só o peso das anilhas, por implemento (um halter do par, a barra longa ou o kettlebell).
 - O repositório é público: nunca versionar dados pessoais, exportações do app ou credenciais. Testes usam valores fictícios.
-- Não instalar programas no computador. CLIs só por `npx` ou `pnpm dlx`.
+- Não instalar programas no computador sem autorização explícita do usuário. CLIs por `npx` ou `pnpm dlx`.
 
 ## Como trabalhar
 

@@ -1,9 +1,9 @@
-# Sends the JavaScript on main to the installed app. Native changes still need a new build.
+# Manual only: npx eas-cli workflow:run .eas/workflows/update.yml
+# Sends the JavaScript to the installed app. Native changes still need a new build.
 name: Atualizar o app
 
 on:
-  push:
-    branches: ['main']
+  workflow_dispatch: {}
 
 defaults:
   tools:
