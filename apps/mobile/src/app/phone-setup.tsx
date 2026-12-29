@@ -5,6 +5,7 @@ import { AppState, Linking, PermissionsAndroid, ScrollView, Text, View } from "r
 import * as RestTimer from "../../modules/rest-timer";
 import { ExportButton } from "../db/ExportButton";
 import { useRest } from "../rest/useRest";
+import { readDailySteps, requestSteps } from "../steps/healthConnect";
 import { Button } from "../ui/Button";
 
 const NOTIFICATIONS = PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS;
@@ -16,6 +17,7 @@ export default function PhoneSetup() {
   const rest = useRest();
   const [allowed, setAllowed] = useState<boolean | null>(null);
   const [exact, setExact] = useState(true);
+  const [steps, setSteps] = useState("");
   const [delays, setDelays] = useState<number[]>([]);
 
   // Settings change and alerts fire while the app is in the background, so read again on return.
@@ -29,6 +31,16 @@ export default function PhoneSetup() {
     const subscription = AppState.addEventListener("change", refresh);
     return () => subscription.remove();
   }, [rest.isResting]);
+
+  async function connectSteps() {
+    try {
+      const status = await requestSteps();
+      const days = status === "granted" ? await readDailySteps(7) : [];
+      setSteps([status, ...days.map((d) => `${d.day}: ${d.steps}`)].join("\n"));
+    } catch (error) {
+      setSteps(String(error));
+    }
+  }
 
   async function askPermission() {
     const result = await PermissionsAndroid.request(NOTIFICATIONS);
@@ -91,6 +103,11 @@ export default function PhoneSetup() {
             ? "Os atrasos medidos aparecem aqui."
             : `Atraso dos últimos avisos: ${delays.map(formatDelay).join(" · ")}`}
         </Text>
+      </View>
+
+      <View className="gap-3">
+        <Button label="Conectar passos" onPress={connectSteps} />
+        <Text className="text-base text-slate-300">{steps}</Text>
       </View>
 
       <ExportButton />
