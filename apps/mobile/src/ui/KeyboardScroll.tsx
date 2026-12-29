@@ -11,7 +11,7 @@ export function KeyboardScroll({ children }: { children: ReactNode }) {
     <KeyboardAvoidingView behavior="padding" keyboardVerticalOffset={header} className="flex-1 bg-ink">
       <ScrollView
         keyboardShouldPersistTaps="handled"
-        contentContainerClassName="gap-6 px-5 pb-10"
+        contentContainerClassName="grow gap-6 px-5 pb-6"
         contentContainerStyle={{ paddingTop: header > 0 ? 24 : top + 20 }}
       >
         {children}

@@ -27,8 +27,9 @@ export default function RootLayout() {
         {/* The tab bar already leaves room for the navigation bar. */}
         <Stack.Screen name="(tabs)" options={{ headerShown: false, contentStyle: { backgroundColor: colors.ink } }} />
         {/* A double tap must not open the same screen twice. */}
-        <Stack.Screen name="workout" dangerouslySingular />
-        <Stack.Screen name="rope" dangerouslySingular />
+        <Stack.Screen name="workout" dangerouslySingular options={{ headerShown: false }} />
+        <Stack.Screen name="rope" dangerouslySingular options={{ headerShown: false }} />
+        <Stack.Screen name="measure" dangerouslySingular options={{ headerShown: false }} />
         <Stack.Screen name="walk" dangerouslySingular />
         <Stack.Screen name="walk-summary" dangerouslySingular />
       </Stack>
