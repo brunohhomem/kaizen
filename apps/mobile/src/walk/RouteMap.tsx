@@ -5,7 +5,7 @@ import { Text, View } from "react-native";
 
 import { colors } from "../../theme";
 
-const STREETS = "https://tiles.openfreemap.org/styles/dark";
+const STREETS = "https://tiles.openfreemap.org/styles/fiord";
 /** Without internet the route still shows, over a plain background. */
 const PLAIN = {
   version: 8 as const,

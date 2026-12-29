@@ -67,7 +67,7 @@ export function CardioCard({ cardio, walkOpen, legPain, onChange }: Props) {
       <View>
         <Row
           title="Corda"
-          detail={ropeRounds > 0 ? `${ropeRounds} tiros feitos hoje` : `${INITIAL_ROPE.rounds} tiros de ${INITIAL_ROPE.workSeconds} s`}
+          detail={ropeRounds > 0 ? ropeRounds === 1 ? "1 tiro feito hoje" : `${ropeRounds} tiros feitos hoje` : `${INITIAL_ROPE.rounds} tiros de ${INITIAL_ROPE.workSeconds} s`}
         >
           <Button label={ropeRounds > 0 ? "Fazer de novo" : "Fazer"} variant="compact" onPress={() => router.push("/rope")} />
         </Row>
