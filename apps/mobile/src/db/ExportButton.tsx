@@ -5,6 +5,7 @@ import { Alert, Text, View } from "react-native";
 
 import { today } from "../device";
 import { Button } from "../ui/Button";
+import { Row } from "../ui/Row";
 import { db } from "./database";
 import { exportData } from "./export";
 
@@ -27,13 +28,13 @@ export function ExportButton() {
   }
 
   return (
-    <View className="gap-3">
-      <Text className="text-xl font-bold text-slate-50">4. Guardar uma cópia</Text>
-      <Text className="text-base text-amber-300">Desinstalar o app apaga seus dados.</Text>
-      <Text className="text-base text-slate-300">
+    <View>
+      <Row title="Seus dados" detail="Desinstalar o app apaga tudo">
+        <Button label="Exportar" variant="compact" disabled={busy} onPress={share} />
+      </Row>
+      <Text className="font-body text-[16px] text-muted">
         Exporte de vez em quando e guarde o arquivo num lugar seu, como o Google Drive.
       </Text>
-      <Button label="Exportar dados" disabled={busy} onPress={share} />
     </View>
   );
 }

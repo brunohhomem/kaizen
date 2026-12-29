@@ -1,13 +1,13 @@
 import { parseDecimal, pointsUntilTrend, trend } from "@kaizen/core";
-import { router, Stack } from "expo-router";
+import { router } from "expo-router";
 import { useState } from "react";
 import { Alert, Text, TextInput, View } from "react-native";
 
-import { db } from "../db/database";
-import { listMeasurements, type Measurement, saveMeasurement } from "../db/repositories";
-import { newId, today } from "../device";
-import { Button } from "../ui/Button";
-import { KeyboardScroll } from "../ui/KeyboardScroll";
+import { db } from "../../db/database";
+import { listMeasurements, type Measurement, saveMeasurement } from "../../db/repositories";
+import { newId, today } from "../../device";
+import { Button } from "../../ui/Button";
+import { KeyboardScroll } from "../../ui/KeyboardScroll";
 
 type Field = Exclude<keyof Measurement, "id" | "day">;
 
@@ -67,8 +67,7 @@ export default function Measurements() {
   }
 
   return (
-    <KeyboardScroll contentContainerClassName="gap-6 p-6 pb-16">
-      <Stack.Screen options={{ title: "Medidas" }} />
+    <KeyboardScroll>
       <Trends history={history} />
 
       {FIELDS.map(({ key, label, hint, unit }) => (

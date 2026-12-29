@@ -38,7 +38,7 @@ export function SetScreen({ exercise, position, setNumber, previous, onLog, onSk
   const invalidLoad = exercise.usesLoad && loadText.trim() !== "" && loadKg === null;
 
   return (
-    <KeyboardScroll contentContainerClassName="grow justify-between gap-6 p-6">
+    <KeyboardScroll>
       <View className="gap-2">
         <Text className="text-base text-slate-400">{position}</Text>
         <Text className="text-3xl font-bold text-slate-50">{exercise.name}</Text>

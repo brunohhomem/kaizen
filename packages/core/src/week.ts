@@ -2,7 +2,7 @@ import { utc } from "./schedule";
 
 const DAY_MS = 86_400_000;
 
-const addDays = (day: string, n: number) => new Date(utc(day).getTime() + n * DAY_MS).toISOString().slice(0, 10);
+export const addDays = (day: string, n: number) => new Date(utc(day).getTime() + n * DAY_MS).toISOString().slice(0, 10);
 
 /** The 7 days of the week that has `day`, from Monday to Sunday. */
 export function weekDays(day: string): string[] {

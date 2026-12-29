@@ -1,109 +1,101 @@
 import { INITIAL_ROPE } from "@kaizen/core";
 import { router } from "expo-router";
 import { useState } from "react";
-import { Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 
+import { colors } from "../../theme";
 import { db } from "../db/database";
 import { type Cardio, deleteCardio, saveCardio } from "../db/repositories";
 import { newId, today } from "../device";
 import { Button } from "../ui/Button";
+import { Check } from "../ui/icons";
+import { Row } from "../ui/Row";
 import { MinutesEditor } from "./MinutesEditor";
 
-const WALK_MINUTES = 30;
-const BAG_MINUTES = 10;
-const NAMES = { walk: "Caminhada", bag: "Saco de boxe", rope: "Corda" };
+const NAMES = { walk: "Caminhada", bag: "Saco de boxe" };
 
-type Props = { cardio: Cardio[]; ropePaused: boolean; onChange: () => void };
+type Props = { cardio: Cardio[]; legPain: boolean; onChange: () => void };
+type Editing = { kind: keyof typeof NAMES; entry: Cardio | null };
 
-const newCardio = (kind: "walk" | "bag", minutes: number): Cardio => ({
-  id: newId(), day: today(), kind, minutes, rounds: null, source: "manual",
-});
-
-export function CardioCard({ cardio, ropePaused, onChange }: Props) {
-  const [editing, setEditing] = useState<{ entry: Cardio; isNew: boolean } | null>(null);
+export function CardioCard({ cardio, legPain, onChange }: Props) {
+  const [editing, setEditing] = useState<Editing | null>(null);
   const of = (kind: Cardio["kind"]) => cardio.filter((c) => c.kind === kind);
-  const walks = of("walk");
   const ropeRounds = of("rope").reduce((sum, c) => sum + (c.rounds ?? 0), 0);
 
-  function save(entry: Cardio) {
-    saveCardio(db, entry, Date.now());
+  function done() {
     setEditing(null);
     onChange();
   }
 
   if (editing) {
-    const { entry, isNew } = editing;
+    const { kind, entry } = editing;
     return (
       <MinutesEditor
-        title={NAMES[entry.kind]}
-        initial={entry.minutes ?? WALK_MINUTES}
-        onSave={(minutes) => save({ ...entry, minutes })}
+        title={NAMES[kind]}
+        initial={entry?.minutes ?? null}
+        onSave={(minutes) => {
+          const base = entry ?? { id: newId(), day: today(), kind, rounds: null, source: "manual" as const };
+          saveCardio(db, { ...base, minutes }, Date.now());
+          done();
+        }}
         onDelete={
-          isNew
-            ? undefined
-            : () => {
+          entry
+            ? () => {
                 deleteCardio(db, entry.id, Date.now());
-                setEditing(null);
-                onChange();
+                done();
               }
+            : undefined
         }
         onBack={() => setEditing(null)}
       />
     );
   }
 
-  const edit = (entry: Cardio) => setEditing({ entry, isNew: false });
-  const slots = [...walks, undefined];
-
   return (
-    <View className="gap-4 rounded-3xl bg-slate-800 p-5">
-      <Text className="text-2xl font-bold text-slate-50">Cardio</Text>
-
-      <View className="flex-row gap-3">
-        {slots.map((walk, i) =>
-          walk ? (
-            <Button
-              key={walk.id}
-              className="flex-1"
-              variant="primary"
-              label={`✓ ${walk.minutes} min`}
-              onPress={() => edit(walk)}
-              onLongPress={() => edit(walk)}
-            />
-          ) : (
-            <Button
-              key={`empty-${i}`}
-              className="flex-1"
-              label="Caminhada"
-              onPress={() => save(newCardio("walk", WALK_MINUTES))}
-              onLongPress={() => setEditing({ entry: newCardio("walk", WALK_MINUTES), isNew: true })}
-            />
-          ),
-        )}
-      </View>
-      <Text className="text-sm text-slate-400">
-        Um toque registra {WALK_MINUTES} min. Toque de novo para mudar ou apagar.
-      </Text>
-
-      {ropePaused ? (
-        <Text className="text-base text-amber-300">
-          Corda pausada: você sentiu dor na perna ou no pé nos últimos 7 dias. Prefira caminhada ou saco de boxe.
-        </Text>
-      ) : (
-        <Button
-          label={ropeRounds > 0 ? `✓ Corda: ${ropeRounds} tiros` : `Corda: ${INITIAL_ROPE.rounds} tiros`}
-          onPress={() => router.push("/rope")}
-        />
-      )}
-
-      {of("bag").map((bag) => (
-        <Button key={bag.id} label={`✓ Saco de boxe: ${bag.minutes} min`} onPress={() => edit(bag)} />
+    <View className="gap-3">
+      <Text className="font-strong text-[18px] text-chalk">Caminhadas</Text>
+      {of("walk").map((walk) => (
+        <DoneItem key={walk.id} label={`${walk.minutes} min`} onPress={() => setEditing({ kind: "walk", entry: walk })} />
       ))}
-      <Button
-        label="Registrar saco de boxe"
-        variant="plain"
-        onPress={() => setEditing({ entry: newCardio("bag", BAG_MINUTES), isNew: true })}
-      />
+      <Button label="Registrar à mão" variant="plain" onPress={() => setEditing({ kind: "walk", entry: null })} />
+
+      <View>
+        <Row
+          title="Corda"
+          detail={ropeRounds > 0 ? `${ropeRounds} tiros feitos hoje` : `${INITIAL_ROPE.rounds} tiros de ${INITIAL_ROPE.workSeconds} s`}
+        >
+          <Button label={ropeRounds > 0 ? "Fazer de novo" : "Fazer"} variant="compact" onPress={() => router.push("/rope")} />
+        </Row>
+        {legPain && (
+          <Text className="pb-4 font-body text-[16px] text-pain">
+            Você sentiu dor na perna ou no pé nos últimos 7 dias. Vá com calma.
+          </Text>
+        )}
+        <Row title="Saco de boxe">
+          <Button label="Registrar" variant="compact" onPress={() => setEditing({ kind: "bag", entry: null })} />
+        </Row>
+      </View>
+      {of("bag").map((bag) => (
+        <DoneItem
+          key={bag.id}
+          label={`Saco de boxe, ${bag.minutes} min`}
+          onPress={() => setEditing({ kind: "bag", entry: bag })}
+        />
+      ))}
     </View>
+  );
+}
+
+function DoneItem({ label, onPress }: { label: string; onPress: () => void }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${label}. Toque para mudar ou apagar`}
+      onPress={onPress}
+      className="min-h-14 flex-row items-center gap-3 rounded-[18px] bg-chalk px-4 active:opacity-70"
+    >
+      <Check size={20} color={colors.ink} />
+      <Text className="flex-1 font-heavy text-[18px] text-ink">{label}</Text>
+    </Pressable>
   );
 }
