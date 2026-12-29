@@ -15,7 +15,8 @@ export type Cardio = {
   kind: "walk" | "rope" | "bag";
   minutes: number | null;
   rounds: number | null;
-  source: "manual";
+  distanceM: number | null;
+  source: "manual" | "gps";
 };
 
 export type Measurement = {
@@ -169,11 +170,11 @@ export function lastPainDay(db: Db, regions: readonly PainRegion[]): string | nu
 
 export function saveCardio(db: Db, c: Cardio, now: number): void {
   db.run(
-    `INSERT INTO cardio_log (id, day, kind, minutes, rounds, source, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?)
+    `INSERT INTO cardio_log (id, day, kind, minutes, rounds, distance_m, source, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT (id) DO UPDATE SET
        minutes = excluded.minutes, rounds = excluded.rounds, updated_at = excluded.updated_at`,
-    [c.id, c.day, c.kind, c.minutes, c.rounds, c.source, now],
+    [c.id, c.day, c.kind, c.minutes, c.rounds, c.distanceM, c.source, now],
   );
 }
 
@@ -181,10 +182,11 @@ export function deleteCardio(db: Db, id: string, now: number): void {
   db.run("UPDATE cardio_log SET deleted_at = ?, updated_at = ? WHERE id = ?", [now, now, id]);
 }
 
+/** Leaves out the walk still in progress. */
 export function cardioByDay(db: Db, day: string): Cardio[] {
   return db.all<Cardio>(
-    `SELECT id, day, kind, minutes, rounds, source FROM cardio_log
-     WHERE day = ? AND deleted_at IS NULL ORDER BY id`,
+    `SELECT id, day, kind, minutes, rounds, distance_m AS distanceM, source FROM cardio_log
+     WHERE day = ? AND deleted_at IS NULL AND (started_at IS NULL OR ended_at IS NOT NULL) ORDER BY id`,
     [day],
   );
 }

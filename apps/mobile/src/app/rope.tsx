@@ -84,7 +84,7 @@ export default function Rope() {
     setStage(next);
     const rounds = elapsed < 0 ? 0 : completedRounds(INITIAL_ROPE, elapsed);
     if (rounds > 0) {
-      saveCardio(db, { id: newId(), day, kind: "rope", minutes: null, rounds, source: "manual" }, Date.now());
+      saveCardio(db, { id: newId(), day, kind: "rope", minutes: null, rounds, distanceM: null, source: "manual" }, Date.now());
     }
   }
 

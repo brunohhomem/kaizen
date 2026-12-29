@@ -15,7 +15,7 @@ test("exports every row of every table, including deleted ones", () => {
   const s = startSession({ id: id(1), workout: "A", day: "2026-12-28", now: 0 });
   const entry = { id: id(2), ...currentStep(s)!, amount: 10, loadKg: 7.5, effort: "2-3" as const, loggedAt: 1 };
   saveSession(db, logSet(s, entry), 1);
-  saveCardio(db, { id: id(3), day: "2026-12-28", kind: "walk", minutes: 30, rounds: null, source: "manual" }, 1);
+  saveCardio(db, { id: id(3), day: "2026-12-28", kind: "walk", minutes: 30, rounds: null, distanceM: null, source: "manual" }, 1);
   deleteCardio(db, id(3), 2);
   saveMeasurement(db, { id: id(4), day: "2026-12-28", weightKg: 80, waistCm: 90, hipCm: null, chestCm: null, armRightCm: null, armLeftCm: null, forearmRightCm: null, forearmLeftCm: null, thighRightCm: null, thighLeftCm: null }, 1);
   savePain(db, { id: id(5), region: "knee", level: 2, exerciseSlug: null, day: "2026-12-28" }, 1);

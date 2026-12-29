@@ -106,7 +106,7 @@ test("migrate is repeatable", () => {
 });
 
 test("deleted rows are hidden", () => {
-  const walk = { id: newId(), day: "2026-12-28", kind: "walk", minutes: 30, rounds: null, source: "manual" } as const;
+  const walk = { id: newId(), day: "2026-12-28", kind: "walk", minutes: 30, rounds: null, distanceM: null, source: "manual" } as const;
   saveCardio(db, walk, 10);
   saveCardio(db, { ...walk, minutes: 45 }, 11);
   expect(cardioByDay(db, "2026-12-28")).toEqual([{ ...walk, minutes: 45 }]);

@@ -1,0 +1,38 @@
+import { expect, test } from "vitest";
+import { type Fix, formatDistance, formatPace, walkDistance, walkSeconds } from "../src/index";
+
+/** Near latitude 0, a thousandth of a degree is about 111 m. */
+const fix = (s: number, lat: number, accuracy = 10): Fix => ({ at: s * 1000, lat, lng: 0, accuracy });
+
+test("adds up a straight walk", () => {
+  expect(walkDistance([[fix(0, 0), fix(80, 0.001), fix(160, 0.002)]])).toBeCloseTo(222, 0);
+});
+
+test("standing still, bad accuracy and jumps add nothing", () => {
+  expect(walkDistance([[fix(0, 0), fix(5, 0.00002), fix(10, 0), fix(15, 0.00003)]])).toBe(0);
+  expect(walkDistance([[fix(0, 0), fix(80, 0.001, 80)]])).toBe(0);
+  expect(walkDistance([[fix(0, 0), fix(5, 0.003)]])).toBe(0);
+});
+
+test("drift smaller than the accuracy of the signal adds nothing", () => {
+  expect(walkDistance([[fix(0, 0, 25), fix(10, 0.00014, 25), fix(20, 0, 25), fix(30, 0.00014, 25)]])).toBe(0);
+});
+
+test("slow steps add up, because the reference stays until the movement is real", () => {
+  expect(walkDistance([Array.from({ length: 41 }, (_, i) => fix(i * 4, i * 0.00005))])).toBeGreaterThan(200);
+});
+
+test("a pause is a gap in distance and time", () => {
+  expect(walkDistance([[fix(0, 0)], [fix(600, 0.01)]])).toBe(0);
+  const seg = (id: string, startedAt: number, endedAt: number | null) => ({ id, startedAt, lastSeenAt: startedAt, endedAt });
+  expect(walkSeconds([seg("a", 0, 60_000), seg("b", 120_000, null)], 150_000)).toBe(90);
+});
+
+test("formats", () => {
+  expect(formatDistance(349.6)).toBe("350 m");
+  expect(formatDistance(999.7)).toBe("1,0 km");
+  expect(formatDistance(2440)).toBe("2,4 km");
+  expect(formatPace(2000, 1500)).toBe("12:30 /km");
+  expect(formatPace(1000, 599.8)).toBe("10:00 /km");
+  expect(formatPace(20, 60)).toBeNull();
+});

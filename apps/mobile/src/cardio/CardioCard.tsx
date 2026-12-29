@@ -34,7 +34,7 @@ export function CardioCard({ cardio, legPain, onChange }: Props) {
         title={NAMES[kind]}
         initial={entry?.minutes ?? null}
         onSave={(minutes) => {
-          const base = entry ?? { id: newId(), day: today(), kind, rounds: null, source: "manual" as const };
+          const base = entry ?? { id: newId(), day: today(), kind, rounds: null, distanceM: null, source: "manual" as const };
           saveCardio(db, { ...base, minutes }, Date.now());
           done();
         }}
