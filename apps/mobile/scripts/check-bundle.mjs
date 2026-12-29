@@ -21,7 +21,7 @@ const { status } = spawnSync(
     "--platform", "android",
     "--dev", "false",
     "--reset-cache",
-    "--entry-file", require.resolve("expo-router/entry"),
+    "--entry-file", join(root, "index.ts"),
     "--bundle-output", join(out, "index.android.bundle"),
     "--assets-dest", join(out, "res"),
   ],

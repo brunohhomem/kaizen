@@ -106,7 +106,7 @@ test("migrate is repeatable", () => {
 });
 
 test("deleted rows are hidden", () => {
-  const walk = { id: newId(), day: "2026-12-28", kind: "walk", minutes: 30, rounds: null, source: "manual" } as const;
+  const walk = { id: newId(), day: "2026-12-28", kind: "walk", minutes: 30, rounds: null, distanceM: null, source: "manual" } as const;
   saveCardio(db, walk, 10);
   saveCardio(db, { ...walk, minutes: 45 }, 11);
   expect(cardioByDay(db, "2026-12-28")).toEqual([{ ...walk, minutes: 45 }]);
@@ -138,7 +138,7 @@ test("last pain day by region", () => {
 });
 
 test("measurements come back in day order and can be edited", () => {
-  const m = { id: newId(), day: "2027-01-10", weightKg: 80, waistCm: 90, hipCm: null, chestCm: null, armCm: 30.5, thighCm: null };
+  const m = { id: newId(), day: "2027-01-10", weightKg: 80, waistCm: 90, hipCm: null, chestCm: null, armRightCm: 30.5, armLeftCm: null, forearmRightCm: null, forearmLeftCm: null, thighRightCm: null, thighLeftCm: null };
   saveMeasurement(db, m, 1);
   const earlier = { ...m, id: newId(), day: "2027-01-03" };
   saveMeasurement(db, earlier, 2);

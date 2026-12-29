@@ -28,6 +28,7 @@ App Android pessoal de treino em casa. Spec e planos em `docs/superpowers/`.
 - Nenhuma regra de treino em componente de tela.
 - Nada do incremento 1 depende de internet.
 - Registrar uma série exige no máximo 3 toques, e ela vai para o SQLite no momento do toque.
+- Visual: seguir `docs/design/DESIGN.md`. Cores e fontes só por tokens de `apps/mobile/theme.js`.
 - IDs UUIDv7. Toda tabela tem `id`, `updated_at` (ms) e `deleted_at` (ms ou nulo).
 - Dias são texto local `YYYY-MM-DD`; instantes são ms desde a época.
 - `loadKg` é só o peso das anilhas, por implemento (um halter do par, a barra longa ou o kettlebell).

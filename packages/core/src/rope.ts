@@ -6,10 +6,10 @@ export type RopeMoment = { phase: "work" | "rest" | "done"; round: number; remai
 
 export const INITIAL_ROPE: RopeConfig = { rounds: 5, workSeconds: 20, restSeconds: 40 };
 
-/** Pain in any of these pauses the rope, because jumping loads them the most. */
+/** Jumping loads these the most, so recent pain in any of them shows a warning. */
 export const LEG_REGIONS = ["foot", "ankle", "shin", "calf", "knee"] as const satisfies readonly PainRegion[];
 
-const PAUSE_DAYS = 7;
+const RECENT_DAYS = 7;
 
 export function ropeAt(c: RopeConfig, elapsedSeconds: number): RopeMoment {
   const cycle = c.workSeconds + c.restSeconds;
@@ -43,6 +43,6 @@ export function resumeRope(run: RopeRun, now: number): RopeRun {
   return run.pausedAt === null ? run : { startsAt: run.startsAt + now - run.pausedAt, pausedAt: null };
 }
 
-export function ropePaused(lastLegPainDay: string | null, today: string): boolean {
-  return lastLegPainDay !== null && daysBetween(lastLegPainDay, today) < PAUSE_DAYS;
+export function recentLegPain(lastLegPainDay: string | null, today: string): boolean {
+  return lastLegPainDay !== null && daysBetween(lastLegPainDay, today) < RECENT_DAYS;
 }

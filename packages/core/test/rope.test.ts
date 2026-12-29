@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { completedRounds, INITIAL_ROPE, pauseRope, resumeRope, ropeAt, ropeElapsed, ropePaused } from "../src/index";
+import { completedRounds, INITIAL_ROPE, pauseRope, resumeRope, ropeAt, ropeElapsed, recentLegPain } from "../src/index";
 
 test("initial dose", () => expect(INITIAL_ROPE).toEqual({ rounds: 5, workSeconds: 20, restSeconds: 40 }));
 
@@ -23,11 +23,11 @@ test("only finished rounds count", () => {
 });
 
 test("leg pain pauses the rope for 7 days", () => {
-  expect(ropePaused(null, "2027-01-10")).toBe(false);
-  expect(ropePaused("2027-01-10", "2027-01-10")).toBe(true);
-  expect(ropePaused("2027-01-04", "2027-01-10")).toBe(true);
-  expect(ropePaused("2027-01-03", "2027-01-10")).toBe(false);
-  expect(ropePaused("2026-12-31", "2027-01-06")).toBe(true);
+  expect(recentLegPain(null, "2027-01-10")).toBe(false);
+  expect(recentLegPain("2027-01-10", "2027-01-10")).toBe(true);
+  expect(recentLegPain("2027-01-04", "2027-01-10")).toBe(true);
+  expect(recentLegPain("2027-01-03", "2027-01-10")).toBe(false);
+  expect(recentLegPain("2026-12-31", "2027-01-06")).toBe(true);
 });
 
 test("a pause stops the clock, so waiting on the stop menu adds no rounds", () => {

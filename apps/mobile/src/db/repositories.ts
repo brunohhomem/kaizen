@@ -15,7 +15,8 @@ export type Cardio = {
   kind: "walk" | "rope" | "bag";
   minutes: number | null;
   rounds: number | null;
-  source: "manual";
+  distanceM: number | null;
+  source: "manual" | "gps";
 };
 
 export type Measurement = {
@@ -25,8 +26,12 @@ export type Measurement = {
   waistCm: number;
   hipCm: number | null;
   chestCm: number | null;
-  armCm: number | null;
-  thighCm: number | null;
+  armRightCm: number | null;
+  armLeftCm: number | null;
+  forearmRightCm: number | null;
+  forearmLeftCm: number | null;
+  thighRightCm: number | null;
+  thighLeftCm: number | null;
 };
 
 /**
@@ -154,21 +159,6 @@ export function savePain(
   );
 }
 
-const WARNING_SIGN = "warning-sign";
-
-/** Chest pain, fainting and the like. Kept with the pain records, whatever the user was doing. */
-export function saveWarningSign(db: Db, w: { id: string; day: string }, now: number): void {
-  db.run("INSERT INTO pain_log (id, region, level, day, updated_at) VALUES (?, ?, 10, ?, ?)", [
-    w.id, WARNING_SIGN, w.day, now,
-  ]);
-}
-
-export function hasWarningSign(db: Db, day: string): boolean {
-  return db.all("SELECT 1 FROM pain_log WHERE region = ? AND day = ? AND deleted_at IS NULL LIMIT 1", [
-    WARNING_SIGN, day,
-  ]).length > 0;
-}
-
 export function lastPainDay(db: Db, regions: readonly PainRegion[]): string | null {
   const [row] = db.all<{ day: string | null }>(
     `SELECT max(day) AS day FROM pain_log
@@ -180,11 +170,11 @@ export function lastPainDay(db: Db, regions: readonly PainRegion[]): string | nu
 
 export function saveCardio(db: Db, c: Cardio, now: number): void {
   db.run(
-    `INSERT INTO cardio_log (id, day, kind, minutes, rounds, source, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?)
+    `INSERT INTO cardio_log (id, day, kind, minutes, rounds, distance_m, source, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT (id) DO UPDATE SET
        minutes = excluded.minutes, rounds = excluded.rounds, updated_at = excluded.updated_at`,
-    [c.id, c.day, c.kind, c.minutes, c.rounds, c.source, now],
+    [c.id, c.day, c.kind, c.minutes, c.rounds, c.distanceM, c.source, now],
   );
 }
 
@@ -192,30 +182,49 @@ export function deleteCardio(db: Db, id: string, now: number): void {
   db.run("UPDATE cardio_log SET deleted_at = ?, updated_at = ? WHERE id = ?", [now, now, id]);
 }
 
-export function cardioByDay(db: Db, day: string): Cardio[] {
+/** Leaves out the walk still in progress. */
+function findCardio(db: Db, where: string, params: unknown[]): Cardio[] {
   return db.all<Cardio>(
-    `SELECT id, day, kind, minutes, rounds, source FROM cardio_log
-     WHERE day = ? AND deleted_at IS NULL ORDER BY id`,
-    [day],
+    `SELECT id, day, kind, minutes, rounds, distance_m AS distanceM, source FROM cardio_log
+     WHERE ${where} AND deleted_at IS NULL AND (started_at IS NULL OR ended_at IS NOT NULL) ORDER BY id`,
+    params,
   );
 }
 
+export const cardioByDay = (db: Db, day: string): Cardio[] => findCardio(db, "day = ?", [day]);
+
+export const cardioById = (db: Db, id: string): Cardio | null => findCardio(db, "id = ?", [id])[0] ?? null;
+
+export const walksBefore = (db: Db, day: string): Cardio[] => findCardio(db, "kind = 'walk' AND day < ?", [day]);
+
+const MEASUREMENT_COLUMNS: Record<Exclude<keyof Measurement, "id" | "day">, string> = {
+  weightKg: "weight_kg",
+  waistCm: "waist_cm",
+  hipCm: "hip_cm",
+  chestCm: "chest_cm",
+  armRightCm: "arm_right_cm",
+  armLeftCm: "arm_left_cm",
+  forearmRightCm: "forearm_right_cm",
+  forearmLeftCm: "forearm_left_cm",
+  thighRightCm: "thigh_right_cm",
+  thighLeftCm: "thigh_left_cm",
+};
+const MEASUREMENT_FIELDS = Object.keys(MEASUREMENT_COLUMNS) as (keyof typeof MEASUREMENT_COLUMNS)[];
+
 export function saveMeasurement(db: Db, m: Measurement, now: number): void {
+  const columns = Object.values(MEASUREMENT_COLUMNS);
   db.run(
-    `INSERT INTO measurement (id, day, weight_kg, waist_cm, hip_cm, chest_cm, arm_cm, thigh_cm, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `INSERT INTO measurement (id, day, updated_at, ${columns.join(", ")})
+     VALUES (?, ?, ?, ${columns.map(() => "?").join(", ")})
      ON CONFLICT (id) DO UPDATE SET
-       weight_kg = excluded.weight_kg, waist_cm = excluded.waist_cm, hip_cm = excluded.hip_cm,
-       chest_cm = excluded.chest_cm, arm_cm = excluded.arm_cm, thigh_cm = excluded.thigh_cm,
-       updated_at = excluded.updated_at`,
-    [m.id, m.day, m.weightKg, m.waistCm, m.hipCm, m.chestCm, m.armCm, m.thighCm, now],
+       updated_at = excluded.updated_at, ${columns.map((c) => `${c} = excluded.${c}`).join(", ")}`,
+    [m.id, m.day, now, ...MEASUREMENT_FIELDS.map((field) => m[field])],
   );
 }
 
 export function listMeasurements(db: Db): Measurement[] {
   return db.all<Measurement>(
-    `SELECT id, day, weight_kg AS weightKg, waist_cm AS waistCm, hip_cm AS hipCm,
-            chest_cm AS chestCm, arm_cm AS armCm, thigh_cm AS thighCm
+    `SELECT id, day, ${MEASUREMENT_FIELDS.map((field) => `${MEASUREMENT_COLUMNS[field]} AS ${field}`).join(", ")}
      FROM measurement WHERE deleted_at IS NULL ORDER BY day`,
     [],
   );

@@ -1,6 +1,17 @@
 import type { Db } from "./schema";
 
-const TABLES = ["workout", "workout_exercise", "set_log", "pain_log", "cardio_log", "measurement"] as const;
+const TABLES = [
+  "workout",
+  "workout_exercise",
+  "set_log",
+  "pain_log",
+  "cardio_log",
+  "measurement",
+  "setting",
+  "daily_steps",
+  "walk_segment",
+  "walk_point",
+] as const;
 
 export type ExportedData = { version: 1; exportedAt: number; tables: Record<string, unknown[]> };
 
