@@ -24,7 +24,7 @@ export function Stepper({ value, unit, onMinus, onPlus, minusLabel, plusLabel, s
       onPress={onPress}
       className={`items-center justify-center rounded-2xl bg-control active:opacity-70 ${style.button}`}
     >
-      <Text maxFontSizeMultiplier={1.2} className={`font-strong text-chalk ${style.sign}`}>
+      <Text maxFontSizeMultiplier={1.2} className={`-mt-2 font-strong text-chalk ${style.sign}`}>
         {sign}
       </Text>
     </Pressable>

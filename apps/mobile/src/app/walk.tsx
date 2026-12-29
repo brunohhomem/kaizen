@@ -15,7 +15,9 @@ export default function WalkScreen() {
 
   // Opening this screen is the request to start. With a walk open, it only shows it.
   const opened = useRef(false);
+  const finished = useRef(false);
   useEffect(() => {
+    if (finished.current) return; // the summary is already opening
     if (walk) opened.current = true;
     else if (opened.current) router.back(); // it ended by itself, after 12 h without activity
     else start();
@@ -32,6 +34,7 @@ export default function WalkScreen() {
   }
 
   function end() {
+    finished.current = true;
     finish();
     router.replace({ pathname: "/walk-summary", params: { id: walk!.id } });
   }
