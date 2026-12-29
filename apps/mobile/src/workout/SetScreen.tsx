@@ -1,36 +1,33 @@
 import { type Effort, type ExerciseTemplate, parseDecimal } from "@kaizen/core";
-import { useState } from "react";
-import { Text, TextInput, View } from "react-native";
+import { type ReactNode, useState } from "react";
+import { Pressable, Text, TextInput, View } from "react-native";
 
-import { Button } from "../ui/Button";
+import { colors } from "../../theme";
 import { KeyboardScroll } from "../ui/KeyboardScroll";
+import { Stepper } from "../ui/Stepper";
+import { loadLabel } from "./loadLabel";
 
-const EFFORTS: { effort: Effort; label: string }[] = [
-  { effort: "0-1", label: "0-1" },
-  { effort: "2-3", label: "2-3" },
-  { effort: "4+", label: "4 ou mais" },
+const EFFORTS: { effort: Effort; reps: { title: string; detail: string }; timed: string }[] = [
+  { effort: "0-1", reps: { title: "0-1", detail: "quase nada" }, timed: "Nada" },
+  { effort: "2-3", reps: { title: "2-3", detail: "no ponto" }, timed: "Um pouco" },
+  { effort: "4+", reps: { title: "4+", detail: "sobrou" }, timed: "Bastante" },
 ];
 
-const TIMED_LABELS: Record<Effort, string> = { "0-1": "Nada", "2-3": "Um pouco", "4+": "Bastante" };
-
 type Props = {
+  topBar: ReactNode;
   exercise: ExerciseTemplate;
-  position: string;
   setNumber: number;
   previous: { amount: number; loadKg: number | null } | null;
   onLog: (input: { amount: number; loadKg: number | null; effort: Effort }) => void;
-  onSkip: () => void;
   onPain: () => void;
-  onStop: () => void;
 };
 
 /** Mount with a new `key` for each set, so the fields start from the latest values. */
-export function SetScreen({ exercise, position, setNumber, previous, onLog, onSkip, onPain, onStop }: Props) {
+export function SetScreen({ topBar, exercise, setNumber, previous, onLog, onPain }: Props) {
   const { target } = exercise;
   const timed = target.kind === "seconds";
   const unit = timed ? "s" : "reps";
   const step = timed ? 5 : 1;
-  const loadLabel = exercise.pair ? "kg de anilhas em cada halter" : "kg de anilhas";
 
   const [amount, setAmount] = useState(previous?.amount ?? target.min);
   const [loadText, setLoadText] = useState(previous?.loadKg?.toString().replace(".", ",") ?? "");
@@ -39,69 +36,82 @@ export function SetScreen({ exercise, position, setNumber, previous, onLog, onSk
 
   return (
     <KeyboardScroll>
-      <View className="gap-2">
-        <Text className="text-base text-slate-400">{position}</Text>
-        <Text className="text-3xl font-bold text-slate-50">{exercise.name}</Text>
-        <Text className="text-lg text-slate-300">
-          Série {setNumber} de {exercise.sets} · {target.min} a {target.max} {unit}
-          {exercise.perSide ? " de cada lado" : ""}
-        </Text>
-        <Text className="text-lg text-emerald-300">{exercise.cue}</Text>
+      {topBar}
+      <View className="gap-2.5">
+        <Text className="font-display text-[30px] leading-[34px] tracking-[-1px] text-chalk">{exercise.name}</Text>
+        <Text className="font-body text-[17px] leading-6 text-muted">{exercise.cue}</Text>
       </View>
 
-      <View className="gap-6">
-        <View className="flex-row items-center justify-between gap-4">
-          <Button label="−" className="w-20" onPress={() => setAmount((n) => Math.max(step, n - step))} />
-          <Text className="flex-1 text-center text-4xl font-bold text-slate-50">
-            {amount} {unit}
+      <View className="gap-3.5 rounded-3xl bg-card p-[18px]">
+        <View className="flex-row flex-wrap justify-between gap-x-3">
+          <Text className="font-strong text-[16px] text-chalk">
+            Série {setNumber} de {exercise.sets}
           </Text>
-          <Button label="+" className="w-20" onPress={() => setAmount((n) => n + step)} />
+          <Text className="font-strong text-[16px] text-muted">
+            {target.min} a {target.max} {unit}
+            {exercise.perSide ? " de cada lado" : ""}
+          </Text>
         </View>
-
-        {exercise.usesLoad ? (
-          <View className="gap-1">
-            <View className="flex-row items-center gap-3">
-              <Text className="flex-1 text-lg text-slate-300">{loadLabel}</Text>
-              <TextInput
-                accessibilityLabel={loadLabel}
-                className="min-h-14 w-28 rounded-2xl bg-slate-800 px-4 text-center text-xl text-slate-50"
-                keyboardType="decimal-pad"
-                placeholder="0"
-                placeholderTextColor="#64748b"
-                selectTextOnFocus
-                value={loadText}
-                onChangeText={setLoadText}
-              />
-            </View>
-            {invalidLoad && <Text className="text-base text-amber-300">Digite só o número, como 7,5</Text>}
+        <Stepper
+          value={String(amount)}
+          unit={timed ? "segundos" : exercise.perSide ? "reps de cada lado" : "reps"}
+          onMinus={() => setAmount((n) => Math.max(step, n - step))}
+          onPlus={() => setAmount((n) => n + step)}
+          minusLabel={timed ? "Menos 5 segundos" : "Menos uma repetição"}
+          plusLabel={timed ? "Mais 5 segundos" : "Mais uma repetição"}
+        />
+        {exercise.usesLoad && (
+          <View className="items-center gap-1 border-t border-line pt-3.5">
+            <TextInput
+              accessibilityLabel={loadLabel(exercise)}
+              className="min-h-14 w-36 rounded-2xl border border-outline px-3 text-center font-display text-[28px] text-chalk"
+              keyboardType="decimal-pad"
+              placeholder="0"
+              placeholderTextColor={colors.outline}
+              selectTextOnFocus
+              value={loadText}
+              onChangeText={setLoadText}
+            />
+            <Text className="font-body text-[15px] text-muted">{loadLabel(exercise)}</Text>
+            {invalidLoad && <Text className="font-body text-[15px] text-pain">Digite só o número, como 7,5</Text>}
           </View>
-        ) : (
-          <Text className="text-center text-lg text-slate-400">Sem carga</Text>
         )}
       </View>
 
-      <View className="gap-3">
-        <Text className="text-center text-xl font-semibold text-slate-50">
-          {timed ? "Quanto ainda aguentava?" : "Quantas ainda sobravam?"}
+      <View className="mt-auto gap-3">
+        <Text className="font-strong text-[18px] text-chalk">
+          {timed ? "Quanto ainda aguentava?" : "Quantas reps ainda sobravam?"}
         </Text>
-        <View className="flex-row gap-3">
-          {EFFORTS.map(({ effort, label }) => (
-            <Button
+        <View className="flex-row gap-2.5">
+          {EFFORTS.map(({ effort, reps, timed: label }) => (
+            <Pressable
               key={effort}
-              variant="primary"
-              className="min-h-20 flex-1"
+              accessibilityRole="button"
+              accessibilityState={{ disabled: invalidLoad }}
               disabled={invalidLoad}
-              label={timed ? TIMED_LABELS[effort] : label}
               onPress={() => onLog({ amount, loadKg: exercise.usesLoad ? loadKg : null, effort })}
-            />
+              className={`min-h-[84px] flex-1 items-center justify-center rounded-2xl bg-plate px-1 active:opacity-70 ${
+                invalidLoad ? "opacity-40" : ""
+              }`}
+            >
+              {timed ? (
+                <Text className="text-center font-heavy text-[18px] text-ink">{label}</Text>
+              ) : (
+                <>
+                  <Text className="font-display text-[26px] tracking-[-0.8px] text-ink">{reps.title}</Text>
+                  <Text className="text-center font-strong text-[14px] text-ink">{reps.detail}</Text>
+                </>
+              )}
+            </Pressable>
           ))}
         </View>
-      </View>
-
-      <View className="flex-row gap-3">
-        <Button label="Pular" className="flex-1" onPress={onSkip} />
-        <Button label="Sinto dor" className="flex-1" onPress={onPain} />
-        <Button label="Parar" className="flex-1" onPress={onStop} />
+        <Pressable
+          accessibilityRole="button"
+          onPress={onPain}
+          className="min-h-12 items-center justify-center active:opacity-70"
+        >
+          <Text className="font-strong text-[16px] text-pain">Sinto dor</Text>
+        </Pressable>
       </View>
     </KeyboardScroll>
   );

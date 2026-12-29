@@ -5,15 +5,17 @@ import { AppState } from "react-native";
 
 import * as RestTimer from "../../modules/rest-timer";
 
-type Rest = { endsAt: number; nextLabel: string };
+type Rest = { endsAt: number; nextLabel: string; total: number };
 
 const STORAGE_KEY = "rest";
+/** For a rest saved by version 1.1.0, which did not keep the total. */
+const DEFAULT_TOTAL = 90;
 
 /** The rest that was running when the screen closed or the app was killed. */
 function restore(): Rest | null {
   try {
-    const rest = JSON.parse(Storage.getItemSync(STORAGE_KEY) ?? "null") as Rest | null;
-    return rest && rest.endsAt > Date.now() ? rest : null;
+    const rest = JSON.parse(Storage.getItemSync(STORAGE_KEY) ?? "null") as (Omit<Rest, "total"> & { total?: number }) | null;
+    return rest && rest.endsAt > Date.now() ? { ...rest, total: rest.total ?? DEFAULT_TOTAL } : null;
   } catch {
     return null;
   }
@@ -65,9 +67,10 @@ export function useRest() {
 
   return {
     remaining,
+    total: rest?.total ?? DEFAULT_TOTAL,
     isResting,
     start(seconds: number, nextLabel: string) {
-      update({ endsAt: Date.now() + seconds * 1000, nextLabel });
+      update({ endsAt: Date.now() + seconds * 1000, nextLabel, total: seconds });
     },
     adjust(deltaSeconds: number) {
       if (rest) update({ ...rest, endsAt: adjustRest(rest.endsAt, deltaSeconds, Date.now()) });

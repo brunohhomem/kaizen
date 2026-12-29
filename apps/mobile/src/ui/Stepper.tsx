@@ -1,7 +1,7 @@
 import { Pressable, Text, View } from "react-native";
 
 const SIZES = {
-  large: { button: "h-[68px] w-[68px]", sign: "text-[36px]", value: "text-[72px] leading-[80px]" },
+  large: { button: "h-[68px] w-[68px]", sign: "text-[36px]", value: "text-[84px] leading-[92px]" },
   small: { button: "h-[52px] w-[52px]", sign: "text-[28px]", value: "text-[28px] leading-[34px]" },
 };
 

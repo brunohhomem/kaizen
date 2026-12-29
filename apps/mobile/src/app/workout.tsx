@@ -1,5 +1,5 @@
 import { currentStep, type StopReason, WORKOUTS } from "@kaizen/core";
-import { router, Stack, usePreventRemove } from "expo-router";
+import { router, usePreventRemove } from "expo-router";
 import { useKeepAwake } from "expo-keep-awake";
 import { useState } from "react";
 import { Alert, PermissionsAndroid, Text, View } from "react-native";
@@ -7,11 +7,15 @@ import { Alert, PermissionsAndroid, Text, View } from "react-native";
 import { db } from "../db/database";
 import { lastSetFor } from "../db/repositories";
 import { PainForm } from "../safety/PainForm";
+import { RestScreen } from "../rest/RestScreen";
 import { StopOptions } from "../safety/StopOptions";
 import { Button } from "../ui/Button";
+import { KeyboardScroll } from "../ui/KeyboardScroll";
 import { usePressGuard } from "../ui/usePressGuard";
+import { loadLabel } from "../workout/loadLabel";
 import { SetScreen } from "../workout/SetScreen";
 import { useWorkout } from "../workout/useWorkout";
+import { WorkoutTopBar } from "../workout/WorkoutTopBar";
 
 const SKIP_FROM_PAIN_LEVEL = 4;
 
@@ -43,12 +47,11 @@ export default function Workout() {
   const exercises = WORKOUTS[session.workout];
   if (!step) {
     return (
-      <View className="flex-1 justify-center gap-6 bg-slate-900 p-6">
-        <Stack.Screen options={{ title: `Treino ${session.workout}` }} />
-        <Text className="text-center text-4xl font-bold text-emerald-400">
+      <View className="flex-1 justify-center gap-5 bg-ink px-5 pb-6">
+        <Text className="font-display text-[38px] leading-[42px] tracking-[-1px] text-chalk">
           {session.stopReason ? "Treino encerrado" : "Treino concluído"}
         </Text>
-        <Text className="text-center text-xl text-slate-300">
+        <Text className="font-body text-[17px] text-muted">
           {session.sets.length} {session.sets.length === 1 ? "série registrada" : "séries registradas"}
         </Text>
         <Button label="Pronto" variant="primary" onPress={close} />
@@ -85,42 +88,42 @@ export default function Workout() {
     return <PainForm exerciseSlug={exercise.slug} onSaved={painSaved} onBack={() => setOverlay(null)} />;
   }
 
+  const previous = lastSetFor(db, exercise.slug);
+  const topBar = (onSkip: () => void) => (
+    <WorkoutTopBar
+      index={step.exerciseIndex}
+      total={exercises.length}
+      onStop={() => setOverlay("stop")}
+      onSkip={onSkip}
+    />
+  );
+
   if (rest.isResting) {
+    const load =
+      exercise.usesLoad && previous?.loadKg
+        ? `, ${String(previous.loadKg).replace(".", ",")} ${loadLabel(exercise)}`
+        : "";
     return (
-      <View className="flex-1 justify-between gap-6 bg-slate-900 p-6">
-        <Stack.Screen options={{ title: "Descanso" }} />
-        <View className="flex-1 justify-center gap-4">
-          <Text className="text-center text-8xl font-bold text-emerald-400">{rest.remaining}</Text>
-          <Text className="text-center text-lg text-slate-400">A seguir</Text>
-          <Text className="text-center text-2xl font-semibold text-slate-50">
-            {exercise.name} · série {step.setIndex + 1}
-          </Text>
-        </View>
-        <View className="flex-row gap-3">
-          <Button label="-15s" className="flex-1" onPress={() => rest.adjust(-15)} />
-          <Button label="+15s" className="flex-1" onPress={() => rest.adjust(15)} />
-        </View>
-        <Button label="Pular" variant="primary" onPress={guard(rest.skip)} />
-        <Button label="Parar" onPress={() => setOverlay("stop")} />
-      </View>
+      <RestScreen
+        topBar={topBar(guard(rest.skip))}
+        remaining={rest.remaining}
+        total={rest.total}
+        next={{ title: `Série ${step.setIndex + 1} de ${exercise.sets}`, detail: exercise.name + load }}
+        onAdjust={rest.adjust}
+      />
     );
   }
 
   return (
-    <>
-      <Stack.Screen options={{ title: `Treino ${session.workout}` }} />
-      <SetScreen
-        key={`${step.exerciseIndex}-${step.setIndex}`}
-        exercise={exercise}
-        position={`${step.exerciseIndex + 1} de ${exercises.length}`}
-        setNumber={step.setIndex + 1}
-        previous={lastSetFor(db, exercise.slug)}
-        onLog={guard(log)}
-        onSkip={confirmSkip}
-        onPain={() => setOverlay("pain")}
-        onStop={() => setOverlay("stop")}
-      />
-    </>
+    <SetScreen
+      key={`${step.exerciseIndex}-${step.setIndex}`}
+      topBar={topBar(guard(confirmSkip))}
+      exercise={exercise}
+      setNumber={step.setIndex + 1}
+      previous={previous}
+      onLog={guard(log)}
+      onPain={() => setOverlay("pain")}
+    />
   );
 }
 
@@ -132,13 +135,14 @@ function FirstWorkout({ onStart }: { onStart: () => void }) {
   }
 
   return (
-    <View className="flex-1 justify-center gap-6 bg-slate-900 p-6">
-      <Stack.Screen options={{ title: "Primeiro treino" }} />
-      <Text className="text-3xl font-bold text-slate-50">Antes de começar</Text>
-      <Text className="text-xl text-slate-200">
-        Comece leve: pare quando ainda sobrarem 3 ou 4 repetições. Confira se a barra e o TRX suportam seu peso.
-      </Text>
-      <Button label="Começar" variant="primary" onPress={start} />
-    </View>
+    <KeyboardScroll>
+      <View className="flex-1 justify-center gap-5">
+        <Text className="font-display text-[34px] leading-[38px] tracking-[-1px] text-chalk">Antes de começar</Text>
+        <Text className="font-body text-[17px] leading-6 text-muted">
+          Comece leve: pare quando ainda sobrarem 3 ou 4 repetições. Confira se a barra e o TRX suportam seu peso.
+        </Text>
+        <Button label="Começar" variant="primary" onPress={start} />
+      </View>
+    </KeyboardScroll>
   );
 }
