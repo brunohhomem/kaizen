@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { type Fix, formatDistance, formatPace, walkDistance, walkSeconds } from "../src/index";
+import { cleanRoute, type Fix, formatDistance, formatPace, walkDistance, walkSeconds } from "../src/index";
 
 /** Near latitude 0, a thousandth of a degree is about 111 m. */
 const fix = (s: number, lat: number, accuracy = 10): Fix => ({ at: s * 1000, lat, lng: 0, accuracy });
@@ -26,6 +26,11 @@ test("a pause is a gap in distance and time", () => {
   expect(walkDistance([[fix(0, 0)], [fix(600, 0.01)]])).toBe(0);
   const seg = (id: string, startedAt: number, endedAt: number | null) => ({ id, startedAt, lastSeenAt: startedAt, endedAt });
   expect(walkSeconds([seg("a", 0, 60_000), seg("b", 120_000, null)], 150_000)).toBe(90);
+});
+
+test("the drawn route has only the points that count", () => {
+  const good = [fix(0, 0), fix(80, 0.001)];
+  expect(cleanRoute([[good[0]!, fix(5, 0.003), fix(40, 0.0005, 80), good[1]!], []])).toEqual([good, []]);
 });
 
 test("formats", () => {

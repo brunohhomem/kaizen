@@ -19,27 +19,36 @@ function metersBetween(a: Fix, b: Fix): number {
   return 2 * EARTH_RADIUS_M * Math.asin(Math.sqrt(h));
 }
 
-function segmentDistance(fixes: readonly Fix[]): number {
-  let total = 0;
-  let last: Fix | null = null;
+/** The fixes of one segment without bad signal, jumps and drift. */
+function cleanSegment(fixes: readonly Fix[]): Fix[] {
+  const kept: Fix[] = [];
   for (const fix of fixes) {
     const accuracy = fix.accuracy ?? 0;
     if (accuracy > MAX_ACCURACY_M) continue;
+    const last = kept.at(-1);
     if (last) {
       const moved = metersBetween(last, fix);
       // Within the error of the signal: keep the reference, so slow steps still add up.
       if (moved < Math.max(MIN_MOVE_M, accuracy)) continue;
       if (moved > (MAX_SPEED_MPS * (fix.at - last.at)) / 1000) continue;
-      total += moved;
     }
-    last = fix;
+    kept.push(fix);
   }
-  return total;
+  return kept;
+}
+
+/** The route to draw: only the points that count for the distance. */
+export function cleanRoute(segments: readonly (readonly Fix[])[]): Fix[][] {
+  return segments.map(cleanSegment);
 }
 
 /** Meters walked. Never joins two segments, because a pause is a gap. */
 export function walkDistance(segments: readonly (readonly Fix[])[]): number {
-  return segments.reduce((sum, fixes) => sum + segmentDistance(fixes), 0);
+  let total = 0;
+  for (const fixes of cleanRoute(segments)) {
+    for (let i = 1; i < fixes.length; i++) total += metersBetween(fixes[i - 1]!, fixes[i]!);
+  }
+  return total;
 }
 
 /** Seconds walked. An open segment counts up to `now`. */

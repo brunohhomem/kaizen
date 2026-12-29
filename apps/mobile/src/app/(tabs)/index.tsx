@@ -7,6 +7,7 @@ import { CardioCard } from "../../cardio/CardioCard";
 import { db } from "../../db/database";
 import { cardioByDay, lastFinishedWorkout, lastPainDay } from "../../db/repositories";
 import { getGoals, trainedDays } from "../../db/routine";
+import { closeForgottenWalk, openWalk } from "../../db/walks";
 import { today } from "../../device";
 import { useSteps } from "../../steps/useSteps";
 import { StepsCard } from "../../today/StepsCard";
@@ -20,6 +21,7 @@ function load() {
   const day = today();
   // First, because closing a forgotten workout changes which one comes next.
   const open = resumeSession(db, Date.now());
+  closeForgottenWalk(db, Date.now());
   const week = weekDays(day);
   // Two days more, because the rest suggestion on a Monday looks at the weekend.
   const trained = trainedDays(db, addDays(week[0]!, -2), week[6]!);
@@ -31,6 +33,7 @@ function load() {
     trainedThisWeek: trained.filter((d) => d >= week[0]!),
     doneToday: trained.includes(day),
     suggestRest: suggestRest(trained, day),
+    walkOpen: openWalk(db) !== null,
     cardio: cardioByDay(db, day),
     legPain: recentLegPain(lastPainDay(db, LEG_REGIONS), day),
   };
@@ -67,6 +70,7 @@ export default function Today() {
       <CardioCard
         key={state.day}
         cardio={state.cardio}
+        walkOpen={state.walkOpen}
         legPain={state.legPain}
         onChange={() => setState(load())}
       />

@@ -1,4 +1,4 @@
-import { INITIAL_ROPE } from "@kaizen/core";
+import { formatDistance, INITIAL_ROPE } from "@kaizen/core";
 import { router } from "expo-router";
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
@@ -14,10 +14,10 @@ import { MinutesEditor } from "./MinutesEditor";
 
 const NAMES = { walk: "Caminhada", bag: "Saco de boxe" };
 
-type Props = { cardio: Cardio[]; legPain: boolean; onChange: () => void };
+type Props = { cardio: Cardio[]; walkOpen: boolean; legPain: boolean; onChange: () => void };
 type Editing = { kind: keyof typeof NAMES; entry: Cardio | null };
 
-export function CardioCard({ cardio, legPain, onChange }: Props) {
+export function CardioCard({ cardio, walkOpen, legPain, onChange }: Props) {
   const [editing, setEditing] = useState<Editing | null>(null);
   const of = (kind: Cardio["kind"]) => cardio.filter((c) => c.kind === kind);
   const ropeRounds = of("rope").reduce((sum, c) => sum + (c.rounds ?? 0), 0);
@@ -55,8 +55,17 @@ export function CardioCard({ cardio, legPain, onChange }: Props) {
     <View className="gap-3">
       <Text className="font-strong text-[18px] text-chalk">Caminhadas</Text>
       {of("walk").map((walk) => (
-        <DoneItem key={walk.id} label={`${walk.minutes} min`} onPress={() => setEditing({ kind: "walk", entry: walk })} />
+        <DoneItem
+          key={walk.id}
+          label={walk.distanceM === null ? `${walk.minutes} min` : `${walk.minutes} min · ${formatDistance(walk.distanceM)}`}
+          onPress={() =>
+            walk.source === "gps"
+              ? router.push({ pathname: "/walk-summary", params: { id: walk.id } })
+              : setEditing({ kind: "walk", entry: walk })
+          }
+        />
       ))}
+      <Button label={walkOpen ? "Voltar à caminhada" : "Iniciar caminhada"} onPress={() => router.push("/walk")} />
       <Button label="Registrar à mão" variant="plain" onPress={() => setEditing({ kind: "walk", entry: null })} />
 
       <View>

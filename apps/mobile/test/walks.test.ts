@@ -5,6 +5,7 @@ import { cardioByDay, saveCardio } from "../src/db/repositories";
 import { type Db, migrate } from "../src/db/schema";
 import {
   addFixes,
+  closeForgottenWalk,
   deleteWalk,
   finishWalk,
   openWalk,
@@ -74,6 +75,16 @@ test("a paused walk also ends by itself after 12 h", () => {
   pauseWalk(db, walk.id, 7 * MIN, 7 * MIN);
   expect(recoverWalk(db, 13 * HOUR)).toBeNull();
   expect(row()).toMatchObject({ minutes: 7, ended_at: 7 * MIN });
+});
+
+test("a walk forgotten with the app alive ends too, and a recent one stays", () => {
+  start();
+  touchWalk(db, 5 * MIN);
+  closeForgottenWalk(db, 11 * HOUR);
+  expect(openWalk(db)!.segments[0]!.endedAt).toBeNull();
+  closeForgottenWalk(db, 13 * HOUR);
+  expect(openWalk(db)).toBeNull();
+  expect(row()).toMatchObject({ minutes: 5, ended_at: 5 * MIN });
 });
 
 test("a restart within a minute keeps the walk running", () => {

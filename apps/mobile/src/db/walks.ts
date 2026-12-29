@@ -104,16 +104,21 @@ export function finishWalk(db: Db, id: string, now: number): void {
   });
 }
 
-/**
- * The open walk after the app restarts. The time with the app dead counts as a pause,
- * and a walk forgotten for 12 h ends at its last record. Call it only once per process.
- */
-export function recoverWalk(db: Db, now: number): Walk | null {
+const lastSeen = (walk: Walk) => Math.max(...walk.segments.map((s) => s.lastSeenAt));
+
+/** A walk without activity for 12 h ends at its last record. */
+export function closeForgottenWalk(db: Db, now: number): void {
   const walk = openWalk(db);
-  if (!walk) return null;
-  const lastSeen = Math.max(...walk.segments.map((s) => s.lastSeenAt));
-  if (now - lastSeen >= RESTART_MS) pauseWalk(db, walk.id, lastSeen, now);
-  if (now - lastSeen >= FORGOTTEN_MS) finishWalk(db, walk.id, now);
+  if (!walk || now - lastSeen(walk) < FORGOTTEN_MS) return;
+  pauseWalk(db, walk.id, lastSeen(walk), now);
+  finishWalk(db, walk.id, now);
+}
+
+/** The open walk after the app restarts: the time with the app dead counts as a pause. Call it once per process. */
+export function recoverWalk(db: Db, now: number): Walk | null {
+  closeForgottenWalk(db, now);
+  const walk = openWalk(db);
+  if (walk && now - lastSeen(walk) >= RESTART_MS) pauseWalk(db, walk.id, lastSeen(walk), now);
   return openWalk(db);
 }
 

@@ -29,6 +29,8 @@ export default function RootLayout() {
         {/* A double tap must not open the same screen twice. */}
         <Stack.Screen name="workout" dangerouslySingular />
         <Stack.Screen name="rope" dangerouslySingular />
+        <Stack.Screen name="walk" dangerouslySingular />
+        <Stack.Screen name="walk-summary" dangerouslySingular />
       </Stack>
     </>
   );
