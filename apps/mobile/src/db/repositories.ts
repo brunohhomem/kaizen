@@ -25,8 +25,12 @@ export type Measurement = {
   waistCm: number;
   hipCm: number | null;
   chestCm: number | null;
-  armCm: number | null;
-  thighCm: number | null;
+  armRightCm: number | null;
+  armLeftCm: number | null;
+  forearmRightCm: number | null;
+  forearmLeftCm: number | null;
+  thighRightCm: number | null;
+  thighLeftCm: number | null;
 };
 
 /**
@@ -185,22 +189,34 @@ export function cardioByDay(db: Db, day: string): Cardio[] {
   );
 }
 
+const MEASUREMENT_COLUMNS: Record<Exclude<keyof Measurement, "id" | "day">, string> = {
+  weightKg: "weight_kg",
+  waistCm: "waist_cm",
+  hipCm: "hip_cm",
+  chestCm: "chest_cm",
+  armRightCm: "arm_right_cm",
+  armLeftCm: "arm_left_cm",
+  forearmRightCm: "forearm_right_cm",
+  forearmLeftCm: "forearm_left_cm",
+  thighRightCm: "thigh_right_cm",
+  thighLeftCm: "thigh_left_cm",
+};
+const MEASUREMENT_FIELDS = Object.keys(MEASUREMENT_COLUMNS) as (keyof typeof MEASUREMENT_COLUMNS)[];
+
 export function saveMeasurement(db: Db, m: Measurement, now: number): void {
+  const columns = Object.values(MEASUREMENT_COLUMNS);
   db.run(
-    `INSERT INTO measurement (id, day, weight_kg, waist_cm, hip_cm, chest_cm, arm_cm, thigh_cm, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `INSERT INTO measurement (id, day, updated_at, ${columns.join(", ")})
+     VALUES (?, ?, ?, ${columns.map(() => "?").join(", ")})
      ON CONFLICT (id) DO UPDATE SET
-       weight_kg = excluded.weight_kg, waist_cm = excluded.waist_cm, hip_cm = excluded.hip_cm,
-       chest_cm = excluded.chest_cm, arm_cm = excluded.arm_cm, thigh_cm = excluded.thigh_cm,
-       updated_at = excluded.updated_at`,
-    [m.id, m.day, m.weightKg, m.waistCm, m.hipCm, m.chestCm, m.armCm, m.thighCm, now],
+       updated_at = excluded.updated_at, ${columns.map((c) => `${c} = excluded.${c}`).join(", ")}`,
+    [m.id, m.day, now, ...MEASUREMENT_FIELDS.map((field) => m[field])],
   );
 }
 
 export function listMeasurements(db: Db): Measurement[] {
   return db.all<Measurement>(
-    `SELECT id, day, weight_kg AS weightKg, waist_cm AS waistCm, hip_cm AS hipCm,
-            chest_cm AS chestCm, arm_cm AS armCm, thigh_cm AS thighCm
+    `SELECT id, day, ${MEASUREMENT_FIELDS.map((field) => `${MEASUREMENT_COLUMNS[field]} AS ${field}`).join(", ")}
      FROM measurement WHERE deleted_at IS NULL ORDER BY day`,
     [],
   );

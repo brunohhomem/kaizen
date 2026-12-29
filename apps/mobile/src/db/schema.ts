@@ -5,7 +5,7 @@ export type Db = {
 };
 
 /** One entry per schema version. Never edit an entry that already shipped: add a new one. */
-const MIGRATIONS = [
+export const MIGRATIONS = [
   `
   CREATE TABLE workout (
     id TEXT PRIMARY KEY NOT NULL,
@@ -75,6 +75,51 @@ const MIGRATIONS = [
     updated_at INTEGER NOT NULL,
     deleted_at INTEGER
   );
+  `,
+  `
+  CREATE TABLE setting (
+    id TEXT PRIMARY KEY NOT NULL,
+    key TEXT NOT NULL UNIQUE,
+    value INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    deleted_at INTEGER
+  );
+  CREATE TABLE daily_steps (
+    id TEXT PRIMARY KEY NOT NULL,
+    day TEXT NOT NULL UNIQUE,
+    steps INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    deleted_at INTEGER
+  );
+  ALTER TABLE measurement ADD COLUMN arm_right_cm REAL;
+  ALTER TABLE measurement ADD COLUMN arm_left_cm REAL;
+  ALTER TABLE measurement ADD COLUMN forearm_right_cm REAL;
+  ALTER TABLE measurement ADD COLUMN forearm_left_cm REAL;
+  ALTER TABLE measurement ADD COLUMN thigh_right_cm REAL;
+  ALTER TABLE measurement ADD COLUMN thigh_left_cm REAL;
+  ALTER TABLE cardio_log ADD COLUMN started_at INTEGER;
+  ALTER TABLE cardio_log ADD COLUMN ended_at INTEGER;
+  ALTER TABLE cardio_log ADD COLUMN distance_m REAL;
+  CREATE TABLE walk_segment (
+    id TEXT PRIMARY KEY NOT NULL,
+    cardio_id TEXT NOT NULL REFERENCES cardio_log (id),
+    started_at INTEGER NOT NULL,
+    last_seen_at INTEGER NOT NULL,
+    ended_at INTEGER,
+    updated_at INTEGER NOT NULL,
+    deleted_at INTEGER
+  );
+  CREATE TABLE walk_point (
+    id TEXT PRIMARY KEY NOT NULL,
+    segment_id TEXT NOT NULL REFERENCES walk_segment (id),
+    at INTEGER NOT NULL,
+    lat REAL NOT NULL,
+    lng REAL NOT NULL,
+    accuracy REAL,
+    updated_at INTEGER NOT NULL,
+    deleted_at INTEGER
+  );
+  CREATE INDEX walk_point_segment ON walk_point (segment_id, at);
   `,
 ];
 

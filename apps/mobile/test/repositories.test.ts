@@ -138,7 +138,7 @@ test("last pain day by region", () => {
 });
 
 test("measurements come back in day order and can be edited", () => {
-  const m = { id: newId(), day: "2027-01-10", weightKg: 80, waistCm: 90, hipCm: null, chestCm: null, armCm: 30.5, thighCm: null };
+  const m = { id: newId(), day: "2027-01-10", weightKg: 80, waistCm: 90, hipCm: null, chestCm: null, armRightCm: 30.5, armLeftCm: null, forearmRightCm: null, forearmLeftCm: null, thighRightCm: null, thighLeftCm: null };
   saveMeasurement(db, m, 1);
   const earlier = { ...m, id: newId(), day: "2027-01-03" };
   saveMeasurement(db, earlier, 2);

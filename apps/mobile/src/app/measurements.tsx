@@ -16,8 +16,12 @@ const FIELDS: { key: Field; label: string; hint: string; unit: string; usual?: [
   { key: "waistCm", label: "Cintura", hint: "Na altura do umbigo, sem prender a barriga", unit: "cm", usual: [50, 200] },
   { key: "hipCm", label: "Quadril", hint: "Na parte mais larga", unit: "cm" },
   { key: "chestCm", label: "Peito", hint: "Na altura dos mamilos", unit: "cm" },
-  { key: "armCm", label: "Braço", hint: "No meio do braço relaxado, sempre o mesmo lado", unit: "cm" },
-  { key: "thighCm", label: "Coxa", hint: "No meio da coxa, sempre o mesmo lado", unit: "cm" },
+  { key: "armRightCm", label: "Braço direito", hint: "No meio do braço relaxado", unit: "cm" },
+  { key: "armLeftCm", label: "Braço esquerdo", hint: "No meio do braço relaxado", unit: "cm" },
+  { key: "forearmRightCm", label: "Antebraço direito", hint: "Na parte mais larga", unit: "cm" },
+  { key: "forearmLeftCm", label: "Antebraço esquerdo", hint: "Na parte mais larga", unit: "cm" },
+  { key: "thighRightCm", label: "Coxa direita", hint: "No meio da coxa", unit: "cm" },
+  { key: "thighLeftCm", label: "Coxa esquerda", hint: "No meio da coxa", unit: "cm" },
 ];
 
 const required = (key: Field) => key === "weightKg" || key === "waistCm";

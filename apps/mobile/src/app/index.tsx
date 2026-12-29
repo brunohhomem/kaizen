@@ -1,4 +1,4 @@
-import { dayPlan, LEG_REGIONS, nextWorkout, ropePaused, WORKOUTS } from "@kaizen/core";
+import { LEG_REGIONS, nextWorkout, ropePaused, WORKOUTS } from "@kaizen/core";
 import { router, Stack, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { AppState, ScrollView, Text, View } from "react-native";
@@ -17,7 +17,6 @@ function load() {
   return {
     day,
     open,
-    plan: dayPlan(day),
     next: nextWorkout(lastFinishedWorkout(db)),
     done: finishedWorkoutOn(db, day),
     cardio: cardioByDay(db, day),
@@ -25,7 +24,7 @@ function load() {
   };
 }
 
-function strengthCard({ open, plan, next, done }: ReturnType<typeof load>) {
+function strengthCard({ open, next, done }: ReturnType<typeof load>) {
   if (open) {
     const total = WORKOUTS[open.workout].reduce((sum, e) => sum + e.sets, 0);
     return {
@@ -43,15 +42,7 @@ function strengthCard({ open, plan, next, done }: ReturnType<typeof load>) {
       main: false,
     };
   }
-  if (plan.strength) {
-    return { title: `Treino ${next}`, text: "Corpo todo, 30 a 40 min", button: "Começar treino", main: true };
-  }
-  return {
-    title: "Hoje não tem força",
-    text: `Descanse os músculos. O próximo é o treino ${next}.`,
-    button: "Treinar mesmo assim",
-    main: false,
-  };
+  return { title: `Treino ${next}`, text: "Corpo todo, 30 a 40 min", button: "Começar treino", main: true };
 }
 
 export default function Today() {
@@ -83,7 +74,6 @@ export default function Today() {
 
       <CardioCard
         key={state.day}
-        plan={state.plan}
         cardio={state.cardio}
         ropePaused={state.ropePaused}
         onChange={() => setState(load())}

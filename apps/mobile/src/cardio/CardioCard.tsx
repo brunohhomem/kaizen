@@ -1,4 +1,4 @@
-import { type DayPlan, INITIAL_ROPE } from "@kaizen/core";
+import { INITIAL_ROPE } from "@kaizen/core";
 import { router } from "expo-router";
 import { useState } from "react";
 import { Text, View } from "react-native";
@@ -13,13 +13,13 @@ const WALK_MINUTES = 30;
 const BAG_MINUTES = 10;
 const NAMES = { walk: "Caminhada", bag: "Saco de boxe", rope: "Corda" };
 
-type Props = { plan: DayPlan; cardio: Cardio[]; ropePaused: boolean; onChange: () => void };
+type Props = { cardio: Cardio[]; ropePaused: boolean; onChange: () => void };
 
 const newCardio = (kind: "walk" | "bag", minutes: number): Cardio => ({
   id: newId(), day: today(), kind, minutes, rounds: null, source: "manual",
 });
 
-export function CardioCard({ plan, cardio, ropePaused, onChange }: Props) {
+export function CardioCard({ cardio, ropePaused, onChange }: Props) {
   const [editing, setEditing] = useState<{ entry: Cardio; isNew: boolean } | null>(null);
   const of = (kind: Cardio["kind"]) => cardio.filter((c) => c.kind === kind);
   const walks = of("walk");
@@ -53,7 +53,7 @@ export function CardioCard({ plan, cardio, ropePaused, onChange }: Props) {
   }
 
   const edit = (entry: Cardio) => setEditing({ entry, isNew: false });
-  const slots = Array.from({ length: Math.max(plan.walks, walks.length) }, (_, i) => walks[i]);
+  const slots = [...walks, undefined];
 
   return (
     <View className="gap-4 rounded-3xl bg-slate-800 p-5">
@@ -92,7 +92,6 @@ export function CardioCard({ plan, cardio, ropePaused, onChange }: Props) {
       ) : (
         <Button
           label={ropeRounds > 0 ? `✓ Corda: ${ropeRounds} tiros` : `Corda: ${INITIAL_ROPE.rounds} tiros`}
-          variant={plan.rope && ropeRounds === 0 ? "primary" : "secondary"}
           onPress={() => router.push("/rope")}
         />
       )}
